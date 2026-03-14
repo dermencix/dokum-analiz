@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from app.core.models import AppSettings, Element, OCRProfile
+from app.core.calculation_service import CalculationService
+from app.core.element_service import ElementService
+from app.core.matching_service import MatchingService
+from app.core.models import AppSettings, Element, OCRProfile, Recipe
+from app.core.recipe_service import RecipeService
+from app.core.validation_service import ValidationService
 from app.storage.config_loader import (
     ConfigLoaderError,
     load_app_settings,
@@ -18,6 +23,11 @@ def main() -> int:
         ocr_profiles = load_ocr_profiles()
         app_settings = load_app_settings()
         ui_settings = load_ui_settings()
+        element_service = ElementService(elements)
+        recipe_service = RecipeService(recipes)
+        matching_service = MatchingService(recipe_service)
+        calculation_service = CalculationService(element_service)
+        validation_service = ValidationService(element_service)
 
         _ensure_default_profile_exists(app_settings, ocr_profiles)
         active_elements = _get_active_elements(elements, app_settings)
@@ -31,6 +41,14 @@ def main() -> int:
     print(f"Varsayilan OCR profili: {app_settings.default_profile}")
     print(f"Aktif elementler: {', '.join(active_elements)}")
     print(f"UI basligi: {ui_settings.window.title}")
+    print()
+
+    _run_phase2_demo(
+        element_service=element_service,
+        matching_service=matching_service,
+        calculation_service=calculation_service,
+        validation_service=validation_service,
+    )
 
     return 0
 
@@ -60,6 +78,81 @@ def _get_active_elements(elements: list[Element], app_settings: AppSettings) -> 
     )
 
     return ordered_keys + remaining_keys
+
+
+def _run_phase2_demo(
+    element_service: ElementService,
+    matching_service: MatchingService,
+    calculation_service: CalculationService,
+    validation_service: ValidationService,
+) -> None:
+    active_elements = element_service.get_active_elements()
+    active_element_keys = [element.key for element in active_elements]
+    example_analysis_code = "40"
+    matched_recipe = matching_service.match_recipe_by_analysis_code(example_analysis_code)
+
+    print("Faz 2 servis kontrolu:")
+    print(f"Servis aktif elementler: {', '.join(active_element_keys)}")
+    print(f"Ornek analiz kodu: {example_analysis_code}")
+
+    if matched_recipe is None:
+        print("Eslesen recete bulunamadi.")
+        return
+
+    example_total_weight_kg = 1000.0
+    example_current_values = _build_example_current_values(active_elements, matched_recipe)
+    validation_errors = validation_service.validate_for_calculation(
+        example_total_weight_kg,
+        example_current_values,
+    )
+
+    print(f"Eslesen recete: {matched_recipe.display_name} ({matched_recipe.code})")
+    print(f"Ornek toplam kutle: {example_total_weight_kg:.1f} kg")
+    print(
+        "Ornek mevcut degerler: "
+        + ", ".join(
+            f"{key}={value:.3f}" for key, value in example_current_values.items()
+        )
+    )
+
+    if validation_errors:
+        print("Validation hatalari:")
+        for error in validation_errors:
+            print(f"- {error}")
+        return
+
+    print("Validation: hata yok.")
+
+    calculation_results = calculation_service.calculate_for_recipe(
+        recipe=matched_recipe,
+        current_values=example_current_values,
+        total_weight_kg=example_total_weight_kg,
+    )
+
+    print("Ornek hesaplama sonuclari:")
+    for result in calculation_results:
+        print(
+            f"- {result.element_key}: mevcut={result.current_value:.3f}, "
+            f"hedef={result.target_value:.3f}, "
+            f"eklenecek={result.required_addition_kg:.3f} kg, "
+            f"durum={result.status}"
+        )
+
+
+def _build_example_current_values(
+    active_elements: list[Element],
+    recipe: Recipe,
+) -> dict[str, float]:
+    current_values: dict[str, float] = {}
+
+    for index, element in enumerate(active_elements):
+        target_value = recipe.targets.get(element.key, 0.0)
+        if index % 2 == 0:
+            current_values[element.key] = target_value
+        else:
+            current_values[element.key] = max(target_value - 0.01, 0.0)
+
+    return current_values
 
 
 if __name__ == "__main__":
