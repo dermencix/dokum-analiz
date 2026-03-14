@@ -1,0 +1,116 @@
+{
+  "elements": [
+    {
+      "key": "Si",
+      "display_name": "Silisyum",
+      "active": true,
+      "purity": 70.0,
+      "aliases": ["SI", "Si"],
+      "unit": "%"
+    },
+    {
+      "key": "Mn",
+      "display_name": "Manganez",
+      "active": true,
+      "purity": 70.0,
+      "aliases": ["MN", "Mn"],
+      "unit": "%"
+    },
+    {
+      "key": "Cr",
+      "display_name": "Krom",
+      "active": true,
+      "purity": 70.0,
+      "aliases": ["CR", "Cr"],
+      "unit": "%"
+    },
+    {
+      "key": "Cu",
+      "display_name": "Bakır",
+      "active": true,
+      "purity": 100.0,
+      "aliases": ["CU", "Cu"],
+      "unit": "%"
+    },
+    {
+      "key": "Sn",
+      "display_name": "Kalay",
+      "active": true,
+      "purity": 100.0,
+      "aliases": ["SN", "Sn"],
+      "unit": "%"
+    },
+    {
+      "key": "C",
+      "display_name": "Karbon",
+      "active": false,
+      "purity": 100.0,
+      "aliases": ["C"],
+      "unit": "%"
+    },
+    {
+      "key": "P",
+      "display_name": "Fosfor",
+      "active": false,
+      "purity": 100.0,
+      "aliases": ["P"],
+      "unit": "%"
+    },
+    {
+      "key": "S",
+      "display_name": "Kükürt",
+      "active": false,
+      "purity": 100.0,
+      "aliases": ["S"],
+      "unit": "%"
+    },
+    {
+      "key": "Mg",
+      "display_name": "Magnezyum",
+      "active": false,
+      "purity": 100.0,
+      "aliases": ["MG", "Mg"],
+      "unit": "%"
+    },
+    {
+      "key": "Ni",
+      "display_name": "Nikel",
+      "active": false,
+      "purity": 100.0,
+      "aliases": ["NI", "Ni"],
+      "unit": "%"
+    },
+    {
+      "key": "Mo",
+      "display_name": "Molibden",
+      "active": false,
+      "purity": 100.0,
+      "aliases": ["MO", "Mo"],
+      "unit": "%"
+    },
+    {
+      "key": "Al",
+      "display_name": "Alüminyum",
+      "active": false,
+      "purity": 100.0,
+      "aliases": ["AL", "Al"],
+      "unit": "%"
+    },
+    {
+      "key": "Ti",
+      "display_name": "Titanyum",
+      "active": false,
+      "purity": 100.0,
+      "aliases": ["TI", "Ti"],
+      "unit": "%"
+    },
+    {
+      "key": "V",
+      "display_name": "Vanadyum",
+      "active": false,
+      "purity": 100.0,
+      "aliases": ["V"],
+      "unit": "%"
+    }
+  ]
+}

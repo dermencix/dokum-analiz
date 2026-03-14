@@ -1,0 +1,14 @@
+{
+  "window": {
+    "title": "Döküm Analiz Uygulaması",
+    "width": 1400,
+    "height": 900
+  },
+  "theme": {
+    "mode": "light"
+  },
+  "analysis_page": {
+    "show_debug_panel": true,
+    "show_ocr_preview": true
+  }
+}

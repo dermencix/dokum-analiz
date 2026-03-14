@@ -1,0 +1,9 @@
+{
+  "default_profile": "default_spectrometer_profile",
+  "debug_mode": true,
+  "show_ocr_warnings": true,
+  "treat_less_than_values_as_zero": true,
+  "auto_select_recipe_on_exact_match": true,
+  "allow_manual_override": true,
+  "active_elements_order": ["Si", "Mn", "Cr", "Cu", "Sn"]
+}
