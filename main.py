@@ -6,6 +6,10 @@ from app.core.matching_service import MatchingService
 from app.core.models import AppSettings, Element, OCRProfile, Recipe
 from app.core.recipe_service import RecipeService
 from app.core.validation_service import ValidationService
+from app.ocr.spectrometer_adapter import (
+    SpectrometerCorePayload,
+    adapt_ocr_values_to_core,
+)
 from app.storage.config_loader import (
     ConfigLoaderError,
     load_app_settings,
@@ -45,6 +49,12 @@ def main() -> int:
 
     _run_phase2_demo(
         element_service=element_service,
+        matching_service=matching_service,
+        calculation_service=calculation_service,
+        validation_service=validation_service,
+    )
+    print()
+    _run_phase3_ocr_integration_demo(
         matching_service=matching_service,
         calculation_service=calculation_service,
         validation_service=validation_service,
@@ -139,6 +149,60 @@ def _run_phase2_demo(
         )
 
 
+def _run_phase3_ocr_integration_demo(
+    matching_service: MatchingService,
+    calculation_service: CalculationService,
+    validation_service: ValidationService,
+) -> None:
+    example_ocr_fields = _build_example_ocr_fields()
+    adapted_payload = adapt_ocr_values_to_core(example_ocr_fields)
+    example_total_weight_kg = 1000.0
+    matched_recipe = matching_service.match_recipe_by_analysis_code(
+        adapted_payload.analysis_code or ""
+    )
+
+    print("Faz 3 OCR -> Core entegrasyon kontrolu:")
+    print(f"Adapted analiz kodu: {adapted_payload.analysis_code}")
+    print(
+        "Adapted element degerleri: "
+        + ", ".join(
+            f"{key}={value:.3f}" if value is not None else f"{key}=None"
+            for key, value in adapted_payload.elements.items()
+        )
+    )
+
+    if matched_recipe is None:
+        print("Eslesen recete bulunamadi.")
+        return
+
+    print(f"Eslesen recete: {matched_recipe.display_name} ({matched_recipe.code})")
+
+    validation_errors = validation_service.validate_for_calculation(
+        example_total_weight_kg,
+        adapted_payload.elements,
+    )
+    if validation_errors:
+        print("Validation hatalari:")
+        for error in validation_errors:
+            print(f"- {error}")
+        return
+
+    calculation_results = calculation_service.calculate_for_recipe(
+        recipe=matched_recipe,
+        current_values=_build_calculation_current_values(adapted_payload),
+        total_weight_kg=example_total_weight_kg,
+    )
+
+    print("OCR entegrasyon hesap sonuclari:")
+    for result in calculation_results:
+        print(
+            f"- {result.element_key}: mevcut={result.current_value:.3f}, "
+            f"hedef={result.target_value:.3f}, "
+            f"eklenecek={result.required_addition_kg:.3f} kg, "
+            f"durum={result.status}"
+        )
+
+
 def _build_example_current_values(
     active_elements: list[Element],
     recipe: Recipe,
@@ -151,6 +215,39 @@ def _build_example_current_values(
             current_values[element.key] = target_value
         else:
             current_values[element.key] = max(target_value - 0.01, 0.0)
+
+    return current_values
+
+
+def _build_example_ocr_fields() -> dict[str, str]:
+    return {
+        "si_avg": "2,61",
+        "mn_avg": "0,126",
+        "cr_avg": "0,008",
+        "cu_avg": "0,151",
+        "analysis_code": "4GGG 45-03 POTA",
+        "sn_avg": "0,010",
+    }
+
+
+def _build_calculation_current_values(
+    adapted_payload: SpectrometerCorePayload,
+) -> dict[str, float]:
+    current_values: dict[str, float] = {}
+    missing_keys: list[str] = []
+
+    for key, value in adapted_payload.elements.items():
+        if value is None:
+            missing_keys.append(key)
+            continue
+
+        current_values[key] = value
+
+    if missing_keys:
+        raise ValueError(
+            "Adapted OCR sonucunda eksik numeric deger var: "
+            + ", ".join(sorted(missing_keys))
+        )
 
     return current_values
 
