@@ -1,5 +1,6 @@
 import re
 
+
 def clean_numeric_text(text):
     text = text.strip()
     text = text.replace(" ", "")
@@ -11,6 +12,7 @@ def clean_numeric_text(text):
     text = text.replace("I", "1")
     text = text.replace("l", "1")
     return text
+
 
 def normalize_analysis_code(text):
     text = text.strip().upper()
@@ -25,6 +27,7 @@ def normalize_analysis_code(text):
         return f"{m.group(1)} {m.group(2)} {m.group(3)}"
 
     return text
+
 
 def score_numeric(text, expected_decimals=None):
     score = 0
@@ -46,6 +49,7 @@ def score_numeric(text, expected_decimals=None):
 
     return score
 
+
 def score_analysis(text):
     score = 0
 
@@ -59,3 +63,24 @@ def score_analysis(text):
         score += 20
 
     return score
+
+
+def normalize_text(normalizer_name, text):
+    normalizers = {
+        "numeric": clean_numeric_text,
+        "analysis_code": normalize_analysis_code,
+    }
+
+    try:
+        return normalizers[normalizer_name](text)
+    except KeyError as exc:
+        raise ValueError(f"Bilinmeyen normalizer: {normalizer_name}") from exc
+
+
+def score_text(normalizer_name, text, expected_decimals=None):
+    if normalizer_name == "numeric":
+        return score_numeric(text, expected_decimals=expected_decimals)
+    if normalizer_name == "analysis_code":
+        return score_analysis(text)
+
+    raise ValueError(f"Bilinmeyen scoring profile: {normalizer_name}")

@@ -36,11 +36,11 @@ Konum: `app/ocr/`
 
 Görevleri:
 - görüntü ön işleme
-- oran bazlı bölge hesaplama
+- pixel bazlı field spec yönetimi
 - görüntü kırpma
 - pytesseract ile okuma
 - metin normalizasyonu
-- OCR çıktısının parse edilmesi
+- OCR çıktısının parse/adapt edilmesi
 
 ### 4. Storage Katmanı
 Konum: `app/storage/`

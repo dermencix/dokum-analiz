@@ -1,71 +1,111 @@
+from __future__ import annotations
+
 import cv2
 import pytesseract
 
-from app.ocr.spectrometer_regions import REGIONS, EXPECTED_DECIMALS
-from app.ocr.spectrometer_preprocess import (
-    preprocess_variants_numeric,
-    preprocess_variants_text,
+from app.ocr.spectrometer_adapter import (
+    SpectrometerCorePayload,
+    adapt_read_result_to_core,
 )
-from app.ocr.spectrometer_normalize import (
-    clean_numeric_text,
-    normalize_analysis_code,
-    score_numeric,
-    score_analysis,
+from app.ocr.spectrometer_normalize import normalize_text, score_text
+from app.ocr.spectrometer_preprocess import get_preprocess_variants
+from app.ocr.spectrometer_regions import FIELD_SPECS
+from app.ocr.spectrometer_types import (
+    OCRCandidate,
+    OCRFieldResult,
+    OCRFieldSpec,
+    OCRReadResult,
 )
 
-def get_best_numeric(crop, expected_decimals=None):
-    configs = [
-        r'--psm 7 -c tessedit_char_whitelist=0123456789,',
-        r'--psm 8 -c tessedit_char_whitelist=0123456789,',
-    ]
 
-    candidates = []
+def read_spectrometer_fields(image_path: str, include_debug: bool = False) -> dict:
+    read_result = read_spectrometer_result(image_path)
+    values = read_result.values()
 
-    for variant_name, img in preprocess_variants_numeric(crop):
-        for config in configs:
-            raw = pytesseract.image_to_string(img, config=config)
-            cleaned = clean_numeric_text(raw)
-            score = score_numeric(cleaned, expected_decimals=expected_decimals)
-            candidates.append((variant_name, cleaned, score))
+    if not include_debug:
+        return values
 
-    candidates.sort(key=lambda x: x[2], reverse=True)
-    return candidates[0]
+    return {
+        "values": values,
+        "debug": read_result.debug_meta(),
+    }
 
-def get_best_analysis(crop):
-    configs = [
-        r'--psm 7 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ',
-        r'--psm 8 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ',
-    ]
 
-    candidates = []
-
-    for variant_name, img in preprocess_variants_text(crop):
-        for config in configs:
-            raw = pytesseract.image_to_string(img, config=config)
-            cleaned = normalize_analysis_code(raw)
-            score = score_analysis(cleaned)
-            candidates.append((variant_name, cleaned, score))
-
-    candidates.sort(key=lambda x: x[2], reverse=True)
-    return candidates[0]
-
-def read_spectrometer_fields(image_path: str) -> dict:
+def read_spectrometer_result(image_path: str) -> OCRReadResult:
     img = cv2.imread(image_path)
     if img is None:
         raise FileNotFoundError(f"Gorsel bulunamadi: {image_path}")
 
-    results = {}
+    results: dict[str, OCRFieldResult] = {}
 
-    for field_name, region in REGIONS.items():
-        x, y, w, h = region
-        crop = img[y:y+h, x:x+w]
+    for field_name, field_spec in FIELD_SPECS.items():
+        x, y, w, h = field_spec.region
+        crop = img[y : y + h, x : x + w]
+        results[field_name] = _read_field(field_spec, crop)
 
-        if field_name == "analysis_code":
-            best = get_best_analysis(crop)
-        else:
-            expected_decimals = EXPECTED_DECIMALS.get(field_name)
-            best = get_best_numeric(crop, expected_decimals=expected_decimals)
+    return OCRReadResult(fields=results)
 
-        results[field_name] = best[1]
 
-    return results
+def read_spectrometer_core_payload(image_path: str) -> SpectrometerCorePayload:
+    return adapt_read_result_to_core(read_spectrometer_result(image_path))
+
+
+def _read_field(field_spec: OCRFieldSpec, crop) -> OCRFieldResult:
+    best_candidate = _select_best_candidate(_collect_candidates(field_spec, crop))
+
+    return OCRFieldResult(
+        field_name=field_spec.field_name,
+        core_key=field_spec.core_key,
+        region=field_spec.region,
+        kind=field_spec.kind,
+        value=best_candidate.normalized,
+        raw=best_candidate.raw,
+        normalized=best_candidate.normalized,
+        score=best_candidate.score,
+        selected_variant=best_candidate.selected_variant,
+        psm=best_candidate.psm,
+        score_threshold=field_spec.score_threshold,
+    )
+
+
+def _collect_candidates(field_spec: OCRFieldSpec, crop) -> list[OCRCandidate]:
+    candidates: list[OCRCandidate] = []
+
+    for variant_name, image_variant in get_preprocess_variants(
+        field_spec.preprocess_profile,
+        crop,
+    ):
+        for psm in field_spec.psm_modes:
+            config = _build_tesseract_config(field_spec, psm)
+            raw = pytesseract.image_to_string(image_variant, config=config)
+            normalized = normalize_text(field_spec.normalizer, raw)
+            score = score_text(
+                field_spec.normalizer,
+                normalized,
+                expected_decimals=field_spec.expected_decimals,
+            )
+            candidates.append(
+                OCRCandidate(
+                    raw=raw,
+                    normalized=normalized,
+                    score=score,
+                    selected_variant=variant_name,
+                    psm=psm,
+                )
+            )
+
+    return candidates
+
+
+def _select_best_candidate(candidates: list[OCRCandidate]) -> OCRCandidate:
+    if not candidates:
+        raise ValueError("OCR icin hic aday olusturulamadi.")
+
+    return max(candidates, key=lambda candidate: candidate.score)
+
+
+def _build_tesseract_config(field_spec: OCRFieldSpec, psm: int) -> str:
+    return (
+        f"--psm {psm} "
+        f"-c tessedit_char_whitelist={field_spec.tesseract_whitelist}"
+    )

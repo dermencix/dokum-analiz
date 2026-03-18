@@ -11,7 +11,7 @@
 - Genel tablo OCR yerine bölge bazlı OCR kullanılacak
 - Aktif her element için ayrı bölge okunacak
 - Analiz kodu için ayrı OCR bölgesi olacak
-- Koordinatlar oran bazlı tanımlanacak
+- Koordinatlar pixel bazlı sabit field spec olarak tutulacak
 - İlk sürümde tek analiz formatı desteklenecek
 
 ## İş Kuralı Kararları
