@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QThread, Signal, Qt
 from PySide6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
+    QFileDialog,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -23,7 +24,27 @@ from app.core.matching_service import MatchingService
 from app.core.models import Element, Recipe
 from app.core.recipe_service import RecipeService
 from app.core.validation_service import ValidationService
-from app.ocr.spectrometer_adapter import adapt_ocr_values_to_core
+from app.ocr.spectrometer_reader import read_spectrometer_result
+from app.ocr.spectrometer_adapter import SpectrometerCorePayload, adapt_read_result_to_core
+
+
+class _OcrWorker(QThread):
+    finished = Signal(object)
+    failed = Signal(str)
+
+    def __init__(self, file_path: str) -> None:
+        super().__init__()
+        self._file_path = file_path
+
+    def run(self) -> None:
+        try:
+            read_result = read_spectrometer_result(self._file_path)
+            payload = adapt_read_result_to_core(read_result)
+            self.finished.emit(payload)
+        except FileNotFoundError:
+            self.failed.emit(f"Dosya okunamadı: {self._file_path}")
+        except Exception as exc:
+            self.failed.emit(f"OCR hatası: {exc}")
 
 
 class AnalysisPage(QWidget):
@@ -81,11 +102,11 @@ class AnalysisPage(QWidget):
             form_layout.addRow(f"{element.key} ({element.display_name}):", spin)
 
         btn_layout = QHBoxLayout()
-        ocr_btn = QPushButton("OCR Demo Yükle")
-        ocr_btn.clicked.connect(self._on_ocr_demo)
+        self._ocr_btn = QPushButton("Görsel Yükle ve OCR Çalıştır")
+        self._ocr_btn.clicked.connect(self._on_ocr_load)
         calc_btn = QPushButton("Hesapla")
         calc_btn.clicked.connect(self._on_calculate)
-        btn_layout.addWidget(ocr_btn)
+        btn_layout.addWidget(self._ocr_btn)
         btn_layout.addWidget(calc_btn)
         form_layout.addRow(btn_layout)
 
@@ -114,17 +135,26 @@ class AnalysisPage(QWidget):
 
         main_layout.addWidget(result_group, stretch=1)
 
-    def _on_ocr_demo(self) -> None:
-        example_ocr_fields = {
-            "si_avg": "2,61",
-            "mn_avg": "0,126",
-            "cr_avg": "0,008",
-            "cu_avg": "0,151",
-            "analysis_code": "4GGG 45-03 POTA",
-            "sn_avg": "0,010",
-        }
+    def _on_ocr_load(self) -> None:
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Spektrometre Görseli Seç",
+            "",
+            "Görseller (*.png *.jpg *.jpeg *.bmp *.tiff)",
+        )
+        if not file_path:
+            return
 
-        payload = adapt_ocr_values_to_core(example_ocr_fields)
+        self._set_status("OCR çalışıyor...", ok=True)
+        self._ocr_btn.setEnabled(False)
+
+        self._ocr_worker = _OcrWorker(file_path)
+        self._ocr_worker.finished.connect(self._on_ocr_finished)
+        self._ocr_worker.failed.connect(self._on_ocr_failed)
+        self._ocr_worker.start()
+
+    def _on_ocr_finished(self, payload: SpectrometerCorePayload) -> None:
+        self._ocr_btn.setEnabled(True)
 
         if payload.analysis_code:
             self._analysis_code_input.setText(payload.analysis_code)
@@ -141,11 +171,15 @@ class AnalysisPage(QWidget):
                 idx = self._recipe_combo.findData(matched.code)
                 if idx >= 0:
                     self._recipe_combo.setCurrentIndex(idx)
-                self._set_status(f"Reçete eşleşti: {matched.display_name}", ok=True)
+                self._set_status(f"OCR tamamlandı. Reçete eşleşti: {matched.display_name}", ok=True)
             else:
-                self._set_status("Eşleşen reçete bulunamadı. Lütfen manuel seçin.", ok=False)
+                self._set_status("OCR tamamlandı. Eşleşen reçete bulunamadı, lütfen manuel seçin.", ok=False)
         else:
-            self._set_status("OCR demo verisi yüklendi.", ok=True)
+            self._set_status("OCR tamamlandı. Analiz kodu okunamadı.", ok=False)
+
+    def _on_ocr_failed(self, error_message: str) -> None:
+        self._ocr_btn.setEnabled(True)
+        self._set_status(error_message, ok=False)
 
     def _on_calculate(self) -> None:
         total_weight = self._total_weight_input.value()
