@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"from app.ui.main_window import MainWindow; from app.ui.analysis_page import AnalysisPage; from app.ui.settings_page import SettingsPage; print\\(''All imports OK''\\)\")",
+      "Bash(python -c \":*)",
+      "Bash(python -m pytest tests/ -q)"
+    ]
+  }
+}

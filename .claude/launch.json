@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "PySide6 App",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["main.py"]
+    },
+    {
+      "name": "Pytest",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "pytest", "tests/", "-v"]
+    }
+  ]
+}
