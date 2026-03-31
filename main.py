@@ -12,6 +12,7 @@ from app.core.validation_service import ValidationService
 from app.storage.config_loader import ConfigLoaderError, load_elements, load_recipes, load_ui_settings
 from app.ui.analysis_page import AnalysisPage
 from app.ui.main_window import MainWindow
+from app.ui.settings_page import SettingsPage
 
 
 def main() -> int:
@@ -38,7 +39,20 @@ def main() -> int:
         calculation_service=calculation_service,
         validation_service=validation_service,
     )
-    window = MainWindow(ui_settings=ui_settings, analysis_page=analysis_page)
+    settings_page = SettingsPage(elements=elements, recipes=recipes)
+
+    def _on_settings_saved() -> None:
+        fresh_elements = load_elements()
+        fresh_recipes = load_recipes()
+        analysis_page.refresh(fresh_elements, fresh_recipes)
+
+    settings_page.settings_saved.connect(_on_settings_saved)
+
+    window = MainWindow(
+        ui_settings=ui_settings,
+        analysis_page=analysis_page,
+        settings_page=settings_page,
+    )
     window.show()
 
     return app.exec()

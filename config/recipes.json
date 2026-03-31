@@ -2,62 +2,74 @@
   "recipes": [
     {
       "code": "40",
-      "display_name": "Kod 40",
-      "aliases": ["40"],
+      "display_name": "40",
+      "aliases": [
+        "40"
+      ],
       "targets": {
-        "Si": 2.50,
+        "Si": 2.5,
         "Mn": 0.12,
-        "Cr": 0.10,
-        "Cu": 0.20,
-        "Sn": 0.020
+        "Cr": 0.1,
+        "Cu": 0.2,
+        "Sn": 0.02
       }
     },
     {
       "code": "50",
-      "display_name": "Kod 50",
-      "aliases": ["50"],
+      "display_name": "50",
+      "aliases": [
+        "50"
+      ],
       "targets": {
-        "Si": 2.50,
+        "Si": 2.5,
         "Mn": 0.13,
-        "Cr": 0.10,
+        "Cr": 0.1,
         "Cu": 0.25,
         "Sn": 0.025
       }
     },
     {
       "code": "60",
-      "display_name": "Kod 60",
-      "aliases": ["60"],
+      "display_name": "60",
+      "aliases": [
+        "60"
+      ],
       "targets": {
-        "Si": 2.50,
+        "Si": 2.5,
         "Mn": 0.14,
-        "Cr": 0.10,
-        "Cu": 0.30,
-        "Sn": 0.030
+        "Cr": 0.1,
+        "Cu": 0.3,
+        "Sn": 0.03
       }
     },
     {
       "code": "70",
-      "display_name": "Kod 70",
-      "aliases": ["70"],
+      "display_name": "70",
+      "aliases": [
+        "70"
+      ],
       "targets": {
-        "Si": 2.50,
+        "Si": 2.5,
         "Mn": 0.15,
-        "Cr": 0.10,
+        "Cr": 0.1,
         "Cu": 0.35,
         "Sn": 0.035
       }
     },
     {
       "code": "GGG 45-03",
-      "display_name": "4GGG 45-03 POTA",
-      "aliases": ["GGG 45-03", "GGG45-03", "4GGG 45-03 POTA"],
+      "display_name": "GGG 45-03",
+      "aliases": [
+        "GGG 45-03",
+        "GGG45-03",
+        "4GGG 45-03 POTA"
+      ],
       "targets": {
-        "Si": 2.50,
+        "Si": 2.5,
         "Mn": 0.14,
-        "Cr": 0.10,
-        "Cu": 0.30,
-        "Sn": 0.030
+        "Cr": 0.1,
+        "Cu": 0.3,
+        "Sn": 0.03
       }
     }
   ]

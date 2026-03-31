@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from PySide6.QtCore import QThread, Signal, Qt
+from PySide6.QtCore import QEvent, QThread, QTimer, Signal, Qt
+from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
@@ -66,8 +67,89 @@ class AnalysisPage(QWidget):
         self._active_elements: list[Element] = element_service.get_active_elements()
         self._recipes: list[Recipe] = recipe_service.get_all_recipes()
         self._element_inputs: dict[str, QDoubleSpinBox] = {}
+        self._element_spin_order: list[QDoubleSpinBox] = []
 
         self._build_ui()
+
+    def refresh(
+        self,
+        elements: list[Element],
+        recipes: list[Recipe],
+    ) -> None:
+        """Servisleri ve UI'yi taze veriyle yeniden olusturur."""
+        self._element_service = ElementService(elements)
+        self._recipe_service = RecipeService(recipes)
+        self._matching_service = MatchingService(self._recipe_service)
+        self._calculation_service = CalculationService(self._element_service)
+        self._validation_service = ValidationService(self._element_service)
+
+        self._active_elements = self._element_service.get_active_elements()
+        self._recipes = self._recipe_service.get_all_recipes()
+
+        self._refresh_recipe_combo()
+        self._refresh_element_inputs()
+        self._result_table.setRowCount(0)
+        self._summary_label.setText("")
+        self._set_status("Ayarlar güncellendi.", ok=True)
+
+    def _refresh_recipe_combo(self) -> None:
+        self._recipe_combo.blockSignals(True)
+        self._recipe_combo.clear()
+        self._recipe_combo.addItem("-- Seçiniz --", None)
+        for recipe in self._recipes:
+            self._recipe_combo.addItem(recipe.display_name, recipe.code)
+        self._recipe_combo.blockSignals(False)
+        self._recipe_combo.setCurrentIndex(0)
+
+    def _refresh_element_inputs(self) -> None:
+        # eski element satirlarini temizle
+        while self._element_container_layout.count():
+            child = self._element_container_layout.takeAt(0)
+            if child.widget():
+                child.widget().deleteLater()
+
+        self._element_inputs.clear()
+        self._element_spin_order.clear()
+        self._build_element_rows()
+
+    def _build_element_rows(self) -> None:
+        self._element_spin_order = []
+        for element in self._active_elements:
+            row_widget = QWidget()
+            row_layout = QHBoxLayout(row_widget)
+            row_layout.setContentsMargins(0, 0, 0, 0)
+            row_layout.addWidget(QLabel(f"{element.key} ({element.display_name}):"))
+            spin = QDoubleSpinBox()
+            spin.setRange(0.0, 100.0)
+            spin.setDecimals(3)
+            spin.setSingleStep(0.001)
+            spin.setSuffix(" %")
+            spin.installEventFilter(self)
+            row_layout.addWidget(spin)
+            self._element_inputs[element.key] = spin
+            self._element_spin_order.append(spin)
+            self._element_container_layout.addWidget(row_widget)
+
+    def eventFilter(self, obj: QWidget, event: QEvent) -> bool:
+        if obj in self._element_spin_order:
+            if (
+                event.type() == QEvent.Type.KeyPress
+                and isinstance(event, QKeyEvent)
+                and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+            ):
+                idx = self._element_spin_order.index(obj)
+                if idx + 1 < len(self._element_spin_order):
+                    self._element_spin_order[idx + 1].setFocus()
+                    self._element_spin_order[idx + 1].selectAll()
+                else:
+                    self._calc_btn.setFocus()
+                    self._on_calculate()
+                return True
+
+            if event.type() == QEvent.Type.FocusIn:
+                QTimer.singleShot(0, obj.selectAll)
+
+        return super().eventFilter(obj, event)
 
     def _build_ui(self) -> None:
         main_layout = QHBoxLayout(self)
@@ -89,25 +171,25 @@ class AnalysisPage(QWidget):
         self._total_weight_input = QDoubleSpinBox()
         self._total_weight_input.setRange(0.0, 99999.0)
         self._total_weight_input.setDecimals(1)
+        self._total_weight_input.setSingleStep(10.0)
         self._total_weight_input.setSuffix(" kg")
         self._total_weight_input.setValue(1000.0)
         form_layout.addRow("Toplam Sıvı Metal:", self._total_weight_input)
 
-        for element in self._active_elements:
-            spin = QDoubleSpinBox()
-            spin.setRange(0.0, 100.0)
-            spin.setDecimals(3)
-            spin.setSuffix(" %")
-            self._element_inputs[element.key] = spin
-            form_layout.addRow(f"{element.key} ({element.display_name}):", spin)
+        # element inputlari dinamik container icinde
+        element_container = QWidget()
+        self._element_container_layout = QVBoxLayout(element_container)
+        self._element_container_layout.setContentsMargins(0, 0, 0, 0)
+        self._build_element_rows()
+        form_layout.addRow(element_container)
 
         btn_layout = QHBoxLayout()
         self._ocr_btn = QPushButton("Görsel Yükle ve OCR Çalıştır")
         self._ocr_btn.clicked.connect(self._on_ocr_load)
-        calc_btn = QPushButton("Hesapla")
-        calc_btn.clicked.connect(self._on_calculate)
+        self._calc_btn = QPushButton("Hesapla")
+        self._calc_btn.clicked.connect(self._on_calculate)
         btn_layout.addWidget(self._ocr_btn)
-        btn_layout.addWidget(calc_btn)
+        btn_layout.addWidget(self._calc_btn)
         form_layout.addRow(btn_layout)
 
         self._status_label = QLabel("")

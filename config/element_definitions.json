@@ -5,7 +5,10 @@
       "display_name": "Silisyum",
       "active": true,
       "purity": 70.0,
-      "aliases": ["SI", "Si"],
+      "aliases": [
+        "SI",
+        "Si"
+      ],
       "unit": "%"
     },
     {
@@ -13,7 +16,10 @@
       "display_name": "Manganez",
       "active": true,
       "purity": 70.0,
-      "aliases": ["MN", "Mn"],
+      "aliases": [
+        "MN",
+        "Mn"
+      ],
       "unit": "%"
     },
     {
@@ -21,7 +27,10 @@
       "display_name": "Krom",
       "active": true,
       "purity": 70.0,
-      "aliases": ["CR", "Cr"],
+      "aliases": [
+        "CR",
+        "Cr"
+      ],
       "unit": "%"
     },
     {
@@ -29,7 +38,10 @@
       "display_name": "Bakır",
       "active": true,
       "purity": 100.0,
-      "aliases": ["CU", "Cu"],
+      "aliases": [
+        "CU",
+        "Cu"
+      ],
       "unit": "%"
     },
     {
@@ -37,7 +49,10 @@
       "display_name": "Kalay",
       "active": true,
       "purity": 100.0,
-      "aliases": ["SN", "Sn"],
+      "aliases": [
+        "SN",
+        "Sn"
+      ],
       "unit": "%"
     },
     {
@@ -45,7 +60,9 @@
       "display_name": "Karbon",
       "active": false,
       "purity": 100.0,
-      "aliases": ["C"],
+      "aliases": [
+        "C"
+      ],
       "unit": "%"
     },
     {
@@ -53,7 +70,9 @@
       "display_name": "Fosfor",
       "active": false,
       "purity": 100.0,
-      "aliases": ["P"],
+      "aliases": [
+        "P"
+      ],
       "unit": "%"
     },
     {
@@ -61,7 +80,9 @@
       "display_name": "Kükürt",
       "active": false,
       "purity": 100.0,
-      "aliases": ["S"],
+      "aliases": [
+        "S"
+      ],
       "unit": "%"
     },
     {
@@ -69,7 +90,10 @@
       "display_name": "Magnezyum",
       "active": false,
       "purity": 100.0,
-      "aliases": ["MG", "Mg"],
+      "aliases": [
+        "MG",
+        "Mg"
+      ],
       "unit": "%"
     },
     {
@@ -77,7 +101,10 @@
       "display_name": "Nikel",
       "active": false,
       "purity": 100.0,
-      "aliases": ["NI", "Ni"],
+      "aliases": [
+        "NI",
+        "Ni"
+      ],
       "unit": "%"
     },
     {
@@ -85,7 +112,10 @@
       "display_name": "Molibden",
       "active": false,
       "purity": 100.0,
-      "aliases": ["MO", "Mo"],
+      "aliases": [
+        "MO",
+        "Mo"
+      ],
       "unit": "%"
     },
     {
@@ -93,7 +123,10 @@
       "display_name": "Alüminyum",
       "active": false,
       "purity": 100.0,
-      "aliases": ["AL", "Al"],
+      "aliases": [
+        "AL",
+        "Al"
+      ],
       "unit": "%"
     },
     {
@@ -101,7 +134,10 @@
       "display_name": "Titanyum",
       "active": false,
       "purity": 100.0,
-      "aliases": ["TI", "Ti"],
+      "aliases": [
+        "TI",
+        "Ti"
+      ],
       "unit": "%"
     },
     {
@@ -109,7 +145,9 @@
       "display_name": "Vanadyum",
       "active": false,
       "purity": 100.0,
-      "aliases": ["V"],
+      "aliases": [
+        "V"
+      ],
       "unit": "%"
     }
   ]
