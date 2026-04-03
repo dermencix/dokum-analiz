@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from PySide6.QtCore import Signal, Qt
+from PySide6.QtCore import QEvent, QTimer, Signal, Qt
+from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -35,6 +36,7 @@ class SettingsPage(QWidget):
         self._elements = list(elements)
         self._recipes = list(recipes)
         self._current_recipe_idx: int = -1
+        self._target_spin_order: list[QDoubleSpinBox] = []
 
         self._build_ui()
         self._load_elements_to_table()
@@ -108,6 +110,25 @@ class SettingsPage(QWidget):
         recipe_layout.addWidget(self._recipe_status)
 
         main_layout.addWidget(recipe_group, stretch=1)
+
+    # ------------------------------------------------------------- eventFilter
+    def eventFilter(self, obj: QWidget, event: QEvent) -> bool:
+        if obj in self._target_spin_order:
+            if (
+                event.type() == QEvent.Type.KeyPress
+                and isinstance(event, QKeyEvent)
+                and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+            ):
+                idx = self._target_spin_order.index(obj)
+                if idx + 1 < len(self._target_spin_order):
+                    self._target_spin_order[idx + 1].setFocus()
+                    self._target_spin_order[idx + 1].selectAll()
+                return True
+
+            if event.type() == QEvent.Type.FocusIn:
+                QTimer.singleShot(0, obj.selectAll)
+
+        return super().eventFilter(obj, event)
 
     # --------------------------------------------------------------- elements
     def _load_elements_to_table(self) -> None:
@@ -202,6 +223,7 @@ class SettingsPage(QWidget):
 
         active_elements = [e for e in self._elements if e.active]
         self._targets_table.setRowCount(len(active_elements))
+        self._target_spin_order = []
 
         for row, elem in enumerate(active_elements):
             name_item = QTableWidgetItem(elem.key)
@@ -211,9 +233,12 @@ class SettingsPage(QWidget):
             spin = QDoubleSpinBox()
             spin.setRange(0.0, 100.0)
             spin.setDecimals(3)
+            spin.setSingleStep(0.001)
             spin.setSuffix(" %")
             spin.setValue(recipe.targets.get(elem.key, 0.0))
+            spin.installEventFilter(self)
             self._targets_table.setCellWidget(row, 1, spin)
+            self._target_spin_order.append(spin)
 
     def _clear_recipe_detail(self) -> None:
         self._recipe_code_input.clear()

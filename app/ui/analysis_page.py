@@ -310,10 +310,17 @@ class AnalysisPage(QWidget):
             self._result_table.setItem(row, 2, QTableWidgetItem(f"{r.target_value:.3f}"))
             self._result_table.setItem(row, 3, QTableWidgetItem(f"{r.required_addition_kg:.2f}"))
 
-            status_text = "Tamam" if r.status == "ok" else "İlave Gerekli"
+            if r.status == "no_target":
+                status_text = "Hedef Yok"
+            elif r.status == "ok":
+                status_text = "Tamam"
+            else:
+                status_text = "İlave Gerekli"
             item = QTableWidgetItem(status_text)
             if r.status == "addition_required":
                 item.setForeground(Qt.GlobalColor.red)
+            elif r.status == "no_target":
+                item.setForeground(Qt.GlobalColor.gray)
             else:
                 item.setForeground(Qt.GlobalColor.darkGreen)
             self._result_table.setItem(row, 4, item)

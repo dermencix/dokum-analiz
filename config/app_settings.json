@@ -5,5 +5,5 @@
   "treat_less_than_values_as_zero": true,
   "auto_select_recipe_on_exact_match": true,
   "allow_manual_override": true,
-  "active_elements_order": ["Si", "Mn", "Cr", "Cu", "Sn"]
+  "active_elements_order": ["Fe", "C", "Si", "Mn", "P", "S", "Mg", "Cr", "Ni", "Cu", "Al", "Ti", "V", "Nb", "W", "Co", "Zr", "B", "As", "Sn", "Pb", "Ce", "La"]
 }

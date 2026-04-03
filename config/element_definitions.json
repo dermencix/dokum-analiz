@@ -1,6 +1,28 @@
 {
   "elements": [
     {
+      "key": "Fe",
+      "display_name": "Demir",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "FE",
+        "Fe",
+        "I-Fe"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "C",
+      "display_name": "Karbon",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "C"
+      ],
+      "unit": "%"
+    },
+    {
       "key": "Si",
       "display_name": "Silisyum",
       "active": true,
@@ -23,6 +45,37 @@
       "unit": "%"
     },
     {
+      "key": "P",
+      "display_name": "Fosfor",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "P"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "S",
+      "display_name": "Kükürt",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "S"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "Mg",
+      "display_name": "Magnezyum",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "MG",
+        "Mg"
+      ],
+      "unit": "%"
+    },
+    {
       "key": "Cr",
       "display_name": "Krom",
       "active": true,
@@ -30,6 +83,17 @@
       "aliases": [
         "CR",
         "Cr"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "Ni",
+      "display_name": "Nikel",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "NI",
+        "Ni"
       ],
       "unit": "%"
     },
@@ -45,6 +109,102 @@
       "unit": "%"
     },
     {
+      "key": "Al",
+      "display_name": "Alüminyum",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "AL",
+        "Al"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "Ti",
+      "display_name": "Titanyum",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "TI",
+        "Ti"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "V",
+      "display_name": "Vanadyum",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "V"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "Nb",
+      "display_name": "Niyobyum",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "NB",
+        "Nb"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "W",
+      "display_name": "Tungsten",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "W"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "Co",
+      "display_name": "Kobalt",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "CO",
+        "Co"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "Zr",
+      "display_name": "Zirkonyum",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "ZR",
+        "Zr"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "B",
+      "display_name": "Bor",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "B"
+      ],
+      "unit": "%"
+    },
+    {
+      "key": "As",
+      "display_name": "Arsenik",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "AS",
+        "As"
+      ],
+      "unit": "%"
+    },
+    {
       "key": "Sn",
       "display_name": "Kalay",
       "active": true,
@@ -56,97 +216,46 @@
       "unit": "%"
     },
     {
-      "key": "C",
-      "display_name": "Karbon",
-      "active": false,
+      "key": "Pb",
+      "display_name": "Kurşun",
+      "active": true,
       "purity": 100.0,
       "aliases": [
-        "C"
+        "PB",
+        "Pb"
       ],
       "unit": "%"
     },
     {
-      "key": "P",
-      "display_name": "Fosfor",
-      "active": false,
+      "key": "Ce",
+      "display_name": "Seryum",
+      "active": true,
       "purity": 100.0,
       "aliases": [
-        "P"
+        "CE",
+        "Ce"
       ],
       "unit": "%"
     },
     {
-      "key": "S",
-      "display_name": "Kükürt",
-      "active": false,
+      "key": "La",
+      "display_name": "Lantan",
+      "active": true,
       "purity": 100.0,
       "aliases": [
-        "S"
-      ],
-      "unit": "%"
-    },
-    {
-      "key": "Mg",
-      "display_name": "Magnezyum",
-      "active": false,
-      "purity": 100.0,
-      "aliases": [
-        "MG",
-        "Mg"
-      ],
-      "unit": "%"
-    },
-    {
-      "key": "Ni",
-      "display_name": "Nikel",
-      "active": false,
-      "purity": 100.0,
-      "aliases": [
-        "NI",
-        "Ni"
+        "LA",
+        "La"
       ],
       "unit": "%"
     },
     {
       "key": "Mo",
       "display_name": "Molibden",
-      "active": false,
+      "active": true,
       "purity": 100.0,
       "aliases": [
         "MO",
         "Mo"
-      ],
-      "unit": "%"
-    },
-    {
-      "key": "Al",
-      "display_name": "Alüminyum",
-      "active": false,
-      "purity": 100.0,
-      "aliases": [
-        "AL",
-        "Al"
-      ],
-      "unit": "%"
-    },
-    {
-      "key": "Ti",
-      "display_name": "Titanyum",
-      "active": false,
-      "purity": 100.0,
-      "aliases": [
-        "TI",
-        "Ti"
-      ],
-      "unit": "%"
-    },
-    {
-      "key": "V",
-      "display_name": "Vanadyum",
-      "active": false,
-      "purity": 100.0,
-      "aliases": [
-        "V"
       ],
       "unit": "%"
     }

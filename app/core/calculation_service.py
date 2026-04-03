@@ -70,12 +70,17 @@ class CalculationService:
         if element.key not in current_values:
             raise ValueError(f"Guncel element degeri eksik: {element.key}")
 
+        current_value = current_values[element.key]
+
         if element.key not in recipe.targets:
-            raise ValueError(
-                f"Recete hedef degeri eksik: {recipe.code} -> {element.key}"
+            return ElementCalculationResult(
+                element_key=element.key,
+                current_value=current_value,
+                target_value=0.0,
+                required_addition_kg=0.0,
+                status="no_target",
             )
 
-        current_value = current_values[element.key]
         target_value = recipe.targets[element.key]
         required_addition_kg = self.calculate_required_addition_kg(
             current_value=current_value,
