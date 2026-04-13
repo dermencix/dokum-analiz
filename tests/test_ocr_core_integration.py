@@ -21,6 +21,7 @@ def test_ocr_adapter_pipeline_matches_recipe_and_calculates():
             "mg_avg": "0,059",
             "cr_avg": "0,008",
             "ni_avg": "0,012",
+            "mo_avg": "<0,0015",
             "cu_avg": "0,151",
             "al_avg": "0,016",
             "ti_avg": "0,002",

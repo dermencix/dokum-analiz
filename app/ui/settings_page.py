@@ -231,10 +231,15 @@ class SettingsPage(QWidget):
             self._targets_table.setItem(row, 0, name_item)
 
             spin = QDoubleSpinBox()
-            spin.setRange(0.0, 100.0)
-            spin.setDecimals(3)
-            spin.setSingleStep(0.001)
-            spin.setSuffix(" %")
+            if elem.key == "Fe":
+                spin.setRange(0.0, 999999.0)
+                spin.setDecimals(0)
+                spin.setSingleStep(1)
+            else:
+                spin.setRange(0.0, 100.0)
+                spin.setDecimals(3)
+                spin.setSingleStep(0.001)
+                spin.setSuffix(" %")
             spin.setValue(recipe.targets.get(elem.key, 0.0))
             spin.installEventFilter(self)
             self._targets_table.setCellWidget(row, 1, spin)

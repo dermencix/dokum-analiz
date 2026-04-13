@@ -36,7 +36,9 @@ def score_numeric(text, expected_decimals=None):
         score += 100
     elif re.fullmatch(r"\d,\d{3}", text):
         score += 80
-    elif re.fullmatch(r"\d+,\d{2,3}", text):
+    elif re.fullmatch(r"\d,\d{4}", text):
+        score += 80
+    elif re.fullmatch(r"\d+,\d{2,4}", text):
         score += 50
 
     if "," in text:

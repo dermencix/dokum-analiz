@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import cv2
 import pytesseract
+from concurrent.futures import ThreadPoolExecutor
 
 from app.ocr.spectrometer_adapter import (
     SpectrometerCorePayload,
@@ -31,17 +32,30 @@ def read_spectrometer_fields(image_path: str, include_debug: bool = False) -> di
     }
 
 
-def read_spectrometer_result(image_path: str) -> OCRReadResult:
+def read_spectrometer_result(
+    image_path: str,
+    active_keys: set[str] | None = None,
+) -> OCRReadResult:
     img = cv2.imread(image_path)
     if img is None:
         raise FileNotFoundError(f"Gorsel bulunamadi: {image_path}")
 
-    results: dict[str, OCRFieldResult] = {}
+    fields_to_process = {
+        name: spec
+        for name, spec in FIELD_SPECS.items()
+        if spec.kind == "text" or active_keys is None or spec.core_key in active_keys
+    }
 
-    for field_name, field_spec in FIELD_SPECS.items():
-        x, y, w, h = field_spec.region
-        crop = img[y : y + h, x : x + w]
-        results[field_name] = _read_field(field_spec, crop)
+    def process_field(item: tuple) -> tuple[str, OCRFieldResult]:
+        name, spec = item
+        x, y, w, h = spec.region
+        crop = img[y : y + h, x : x + w].copy()
+        return name, _read_field(spec, crop)
+
+    results: dict[str, OCRFieldResult] = {}
+    with ThreadPoolExecutor() as executor:
+        for name, result in executor.map(process_field, fields_to_process.items()):
+            results[name] = result
 
     return OCRReadResult(fields=results)
 

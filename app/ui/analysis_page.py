@@ -33,13 +33,14 @@ class _OcrWorker(QThread):
     finished = Signal(object)
     failed = Signal(str)
 
-    def __init__(self, file_path: str) -> None:
+    def __init__(self, file_path: str, active_keys: set[str]) -> None:
         super().__init__()
         self._file_path = file_path
+        self._active_keys = active_keys
 
     def run(self) -> None:
         try:
-            read_result = read_spectrometer_result(self._file_path)
+            read_result = read_spectrometer_result(self._file_path, active_keys=self._active_keys)
             payload = adapt_read_result_to_core(read_result)
             self.finished.emit(payload)
         except FileNotFoundError:
@@ -120,10 +121,15 @@ class AnalysisPage(QWidget):
             row_layout.setContentsMargins(0, 0, 0, 0)
             row_layout.addWidget(QLabel(f"{element.key} ({element.display_name}):"))
             spin = QDoubleSpinBox()
-            spin.setRange(0.0, 100.0)
-            spin.setDecimals(3)
-            spin.setSingleStep(0.001)
-            spin.setSuffix(" %")
+            if element.key == "Fe":
+                spin.setRange(0.0, 999999.0)
+                spin.setDecimals(0)
+                spin.setSingleStep(1)
+            else:
+                spin.setRange(0.0, 100.0)
+                spin.setDecimals(3)
+                spin.setSingleStep(0.001)
+                spin.setSuffix(" %")
             spin.installEventFilter(self)
             row_layout.addWidget(spin)
             self._element_inputs[element.key] = spin
@@ -230,7 +236,8 @@ class AnalysisPage(QWidget):
         self._set_status("OCR çalışıyor...", ok=True)
         self._ocr_btn.setEnabled(False)
 
-        self._ocr_worker = _OcrWorker(file_path)
+        active_keys = {e.key for e in self._active_elements}
+        self._ocr_worker = _OcrWorker(file_path, active_keys)
         self._ocr_worker.finished.connect(self._on_ocr_finished)
         self._ocr_worker.failed.connect(self._on_ocr_failed)
         self._ocr_worker.start()

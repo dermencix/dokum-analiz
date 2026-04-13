@@ -18,6 +18,7 @@ def test_field_specs_keep_pixel_based_baseline_contract():
     assert FIELD_SPECS["mg_avg"].region == (587, 212, 45, 18)
     assert FIELD_SPECS["cr_avg"].region == (658, 211, 48, 19)
     assert FIELD_SPECS["ni_avg"].region == (727, 211, 53, 20)
+    assert FIELD_SPECS["mo_avg"].region == (793, 212, 61, 19)
     assert FIELD_SPECS["cu_avg"].region == (883, 214, 45, 15)
     assert FIELD_SPECS["al_avg"].region == (957, 212, 46, 19)
     assert FIELD_SPECS["ti_avg"].region == (1029, 211, 48, 20)
@@ -37,8 +38,8 @@ def test_field_specs_keep_pixel_based_baseline_contract():
     assert FIELD_SPECS["c_avg"].expected_decimals == 2
     assert FIELD_SPECS["si_avg"].expected_decimals == 2
     assert FIELD_SPECS["mn_avg"].expected_decimals == 3
-    assert FIELD_SPECS["p_avg"].expected_decimals == 3
-    assert FIELD_SPECS["s_avg"].expected_decimals == 3
+    assert FIELD_SPECS["p_avg"].expected_decimals == 4
+    assert FIELD_SPECS["s_avg"].expected_decimals == 4
     assert FIELD_SPECS["cr_avg"].expected_decimals == 3
     assert FIELD_SPECS["cu_avg"].expected_decimals == 3
     assert FIELD_SPECS["sn_avg"].expected_decimals == 3
@@ -64,6 +65,7 @@ def test_read_spectrometer_fields_preserves_baseline_values_and_debug_meta(monke
         "mg_avg": _make_candidate("0,059"),
         "cr_avg": _make_candidate("0,008"),
         "ni_avg": _make_candidate("0,012"),
+        "mo_avg": _make_candidate("<0,0015"),
         "cu_avg": _make_candidate("0,151"),
         "al_avg": _make_candidate("0,016"),
         "ti_avg": _make_candidate("0,002"),
@@ -106,6 +108,7 @@ def test_read_spectrometer_fields_preserves_baseline_values_and_debug_meta(monke
         "mg_avg": "0,059",
         "cr_avg": "0,008",
         "ni_avg": "0,012",
+        "mo_avg": "<0,0015",
         "cu_avg": "0,151",
         "al_avg": "0,016",
         "ti_avg": "0,002",

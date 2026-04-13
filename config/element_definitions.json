@@ -98,6 +98,17 @@
       "unit": "%"
     },
     {
+      "key": "Mo",
+      "display_name": "Molibden",
+      "active": true,
+      "purity": 100.0,
+      "aliases": [
+        "MO",
+        "Mo"
+      ],
+      "unit": "%"
+    },
+    {
       "key": "Cu",
       "display_name": "Bakır",
       "active": true,
@@ -245,17 +256,6 @@
       "aliases": [
         "LA",
         "La"
-      ],
-      "unit": "%"
-    },
-    {
-      "key": "Mo",
-      "display_name": "Molibden",
-      "active": true,
-      "purity": 100.0,
-      "aliases": [
-        "MO",
-        "Mo"
       ],
       "unit": "%"
     }
