@@ -22,22 +22,6 @@ class Recipe:
 
 
 @dataclass(slots=True)
-class OCRRegion:
-    x: float
-    y: float
-    w: float
-    h: float
-
-
-@dataclass(slots=True)
-class OCRProfile:
-    profile_name: str
-    description: str
-    analysis_code_region: OCRRegion
-    element_regions: dict[str, OCRRegion] = field(default_factory=dict)
-
-
-@dataclass(slots=True)
 class AppSettings:
     default_profile: str
     debug_mode: bool
@@ -76,8 +60,6 @@ class UISettings:
 __all__ = [
     "AppSettings",
     "Element",
-    "OCRProfile",
-    "OCRRegion",
     "Recipe",
     "UIAnalysisPageSettings",
     "UISettings",

@@ -5,8 +5,6 @@ from typing import Any
 from app.core.models import (
     AppSettings,
     Element,
-    OCRProfile,
-    OCRRegion,
     Recipe,
     UIAnalysisPageSettings,
     UISettings,
@@ -77,33 +75,6 @@ def load_recipes() -> list[Recipe]:
     ]
 
 
-def load_ocr_profiles() -> list[OCRProfile]:
-    data = _load_config("ocr_profiles.json")
-    profiles_data = _require_list(data, "profiles", "ocr_profiles.json")
-
-    profiles: list[OCRProfile] = []
-    for index, item in enumerate(profiles_data):
-        context = f"ocr_profiles.json -> profiles[{index}]"
-        element_regions_data = _require_mapping(item, "element_regions", context)
-        element_regions = {
-            element_key: _parse_region(region_data, f"{context} -> element_regions['{element_key}']")
-            for element_key, region_data in element_regions_data.items()
-        }
-        profiles.append(
-            OCRProfile(
-                profile_name=_require_str(item, "profile_name", context),
-                description=_require_str(item, "description", context),
-                analysis_code_region=_parse_region(
-                    _require_mapping(item, "analysis_code_region", context),
-                    f"{context} -> analysis_code_region",
-                ),
-                element_regions=element_regions,
-            )
-        )
-
-    return profiles
-
-
 def load_app_settings() -> AppSettings:
     data = _load_config("app_settings.json")
 
@@ -170,18 +141,6 @@ def _load_config(filename: str) -> dict[str, Any]:
         return read_json_object(config_path)
     except (FileNotFoundError, JsonStoreError) as exc:
         raise ConfigLoaderError(str(exc)) from exc
-
-
-def _parse_region(region_data: Any, context: str) -> OCRRegion:
-    if not isinstance(region_data, dict):
-        raise ConfigLoaderError(f"{context} alani nesne olmalidir.")
-
-    return OCRRegion(
-        x=_require_float(region_data, "x", context),
-        y=_require_float(region_data, "y", context),
-        w=_require_float(region_data, "w", context),
-        h=_require_float(region_data, "h", context),
-    )
 
 
 def _require_mapping(data: dict[str, Any], key: str, context: str) -> dict[str, Any]:

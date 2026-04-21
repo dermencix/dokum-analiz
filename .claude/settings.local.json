@@ -5,7 +5,9 @@
       "Bash(python -c \":*)",
       "Bash(python -m pytest tests/ -q)",
       "Bash(python -c \"from app.ui.analysis_page import AnalysisPage; print\\(''Import OK''\\)\")",
-      "Bash(python -c \"from app.ui.analysis_page import AnalysisPage; print\\(''OK''\\)\")"
+      "Bash(python -c \"from app.ui.analysis_page import AnalysisPage; print\\(''OK''\\)\")",
+      "Bash(find . -type d -name \"__pycache__\" -exec rm -rf {} +)",
+      "Bash(rm -rf .pytest_cache data/output_debug data/temp)"
     ]
   }
 }
