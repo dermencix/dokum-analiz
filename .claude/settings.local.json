@@ -7,7 +7,9 @@
       "Bash(python -c \"from app.ui.analysis_page import AnalysisPage; print\\(''Import OK''\\)\")",
       "Bash(python -c \"from app.ui.analysis_page import AnalysisPage; print\\(''OK''\\)\")",
       "Bash(find . -type d -name \"__pycache__\" -exec rm -rf {} +)",
-      "Bash(rm -rf .pytest_cache data/output_debug data/temp)"
+      "Bash(rm -rf .pytest_cache data/output_debug data/temp)",
+      "WebFetch(domain:api.anthropic.com)",
+      "Bash(python -c \"from app.ui.stylesheet import build_stylesheet; s = build_stylesheet\\(\\); print\\('stylesheet len:', len\\(s\\)\\); from app.ui.analysis_page import AnalysisPage, _form_row, _status_label; print\\('imports ok'\\)\")"
     ]
   }
 }

@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Döküm Analiz Uygulaması</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--fg-1);
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #root { height: 100vh; display: flex; flex-direction: column; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+  /* ── DARK THEME (default) ──────────────────────────────────── */
+  :root, [data-theme="dark"] {
+    --bg:            #111318;
+    --surface:       #1c1f26;
+    --raised:        #252933;
+    --row-alt:       #1e2230;
+    --deep:          #161920;
+    --input-bg:      #161920;
+    --thead-bg:      #13161c;
+    --titlebar-bg:   #0c0e13;
+    --border:        #2e3340;
+    --border-subtle: #1a1d26;
+    --border-strong: #3d4558;
+    --border-focus:  #4a5570;
+    --fg-1:          #e8eaf0;
+    --fg-1-dim:      #c0c4d0;
+    --fg-2:          #8b92a5;
+    --fg-3:          #6b7280;
+    --fg-dis:        #4a5068;
+    --fg-muted:      #3d4558;
+    --accent:        #e8a020;
+    --accent-h:      #f0b030;
+    --accent-muted:  #3a2e0e;
+    --ok:            #22c55e;
+    --ok-bg:         #0d2b1a;
+    --ok-border:     #1a4d2e;
+    --ok-pulse:      #2a3020;
+    --add:           #ef4444;
+    --add-bg:        #2b0d0d;
+    --add-border:    #4d1a1a;
+    --add-btn-bg:    #3d1515;
+    --none:          #6b7280;
+  }
+
+  /* ── LIGHT THEME ──────────────────────────────────────── */
+  [data-theme="light"] {
+    --bg:            #eef0f5;
+    --surface:       #f8f9fc;
+    --raised:        #e4e7ef;
+    --row-alt:       #f0f2f7;
+    --deep:          #e8eaf2;
+    --input-bg:      #f0f2f8;
+    --thead-bg:      #e0e3ec;
+    --titlebar-bg:   #d8dbe6;
+    --border:        #c8ccd8;
+    --border-subtle: #d8dbe6;
+    --border-strong: #a8adc0;
+    --border-focus:  #7080a8;
+    --fg-1:          #1a1d26;
+    --fg-1-dim:      #3a3f52;
+    --fg-2:          #4a5270;
+    --fg-3:          #5a6278;
+    --fg-dis:        #8890a8;
+    --fg-muted:      #a0a8c0;
+    --accent:        #b06800;
+    --accent-h:      #c07400;
+    --accent-muted:  #fef0cc;
+    --ok:            #16a34a;
+    --ok-bg:         #dcfce7;
+    --ok-border:     #86efac;
+    --ok-pulse:      #bbf7d0;
+    --add:           #dc2626;
+    --add-bg:        #fee2e2;
+    --add-border:    #fca5a5;
+    --add-btn-bg:    #fee2e2;
+    --none:          #6b7280;
+  }
+
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  select option { background: #1c1f26; color: #e8eaf0; }
+
+  @keyframes pulse-row {
+    0%   { background: var(--raised); }
+    50%  { background: var(--ok-pulse); }
+    100% { background: var(--raised); }
+  }
+  .row-flash { animation: pulse-row 0.4s ease-out; }
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fade-in 0.25s ease-out forwards; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { animation: spin 0.8s linear infinite; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="Components.jsx"></script>
+<script type="text/babel" src="AnalysisPage.jsx"></script>
+
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accentColor": "var(--accent)",
+  "leftPanelWidth": 520,
+  "compactRows": false,
+  "showRowNumbers": true
+}/*EDITMODE-END*/;
+
+/* ── Title bar ────────────────────────────────────────────── */
+function TitleBar({ theme, onToggleTheme }) {
+  const isDark = theme === 'dark';
+  return (
+    <div style={{
+      display:'flex', alignItems:'center',
+      height:32, padding:'0 14px',
+      background:'var(--titlebar-bg)',
+      borderBottom:'1px solid var(--border-subtle)',
+      flexShrink:0, userSelect:'none',
+    }}>
+      <div style={{ display:'flex', gap:6, marginRight:10 }}>
+        {['#ff5f57','#febc2e','#28c840'].map(c => (
+          <div key={c} style={{ width:11, height:11, borderRadius:'50%', background:c, opacity:0.85 }} />
+        ))}
+      </div>
+      <div style={{ flex:1, textAlign:'center', font:`600 12px 'IBM Plex Sans', sans-serif`, color:'var(--fg-3)', letterSpacing:'0.04em' }}>
+        Döküm Analiz Uygulaması
+      </div>
+      <button onClick={onToggleTheme}
+        style={{
+          display:'flex', alignItems:'center', gap:5, padding:'3px 9px', height:22,
+          background:'var(--raised)', border:'1px solid var(--border)', borderRadius:4,
+          color:'var(--fg-2)', cursor:'pointer', font:`500 11px 'IBM Plex Sans'`,
+          transition:'all 0.15s',
+        }}
+      >
+        {isDark
+          ? <><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg> Açık tema</>
+          : <><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> Koyu tema</>
+        }
+      </button>
+    </div>
+  );
+}
+
+/* ── Tab bar ───────────────────────────────────────────────── */
+function TabBar({ active, onChange }) {
+  return (
+    <div style={{ display:'flex', background:'var(--bg)', borderBottom:'1px solid var(--border)', flexShrink:0 }}>
+      {['Analiz','Ayarlar'].map(t => {
+        const isActive = active === t;
+        return (
+          <button key={t} onClick={() => onChange(t)} style={{
+            padding:'0 20px', height:34,
+            background: isActive ? 'var(--surface)' : 'transparent',
+            border:'none',
+            borderBottom: isActive ? '2px solid #e8a020' : '2px solid transparent',
+            color: isActive ? 'var(--fg-1)' : 'var(--fg-3)',
+            font:`${isActive ? 600 : 400} 13px 'IBM Plex Sans', sans-serif`,
+            cursor:'pointer', transition:'color 0.1s',
+          }}>{t}</button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── Tweaks panel ──────────────────────────────────────────── */
+function TweaksPanel({ visible }) {
+  const [tweaks, setTweaks] = React.useState(TWEAK_DEFAULTS);
+  if (!visible) return null;
+  const update = (k, v) => {
+    const next = { ...tweaks, [k]: v };
+    setTweaks(next);
+    window.parent.postMessage({ type:'__edit_mode_set_keys', edits: next }, '*');
+  };
+  return (
+    <div style={{
+      position:'fixed', bottom:16, right:16, zIndex:9999,
+      background:'var(--surface)', border:'1px solid #2e3340', borderRadius:6,
+      padding:14, width:220,
+      font:`400 12px 'IBM Plex Sans', sans-serif`, color:'var(--fg-1)',
+      boxShadow:'0 8px 32px rgba(0,0,0,0.6)',
+    }}>
+      <div style={{ font:`600 10px 'IBM Plex Sans'`, color:'var(--fg-3)', textTransform:'uppercase', letterSpacing:'0.07em', marginBottom:12 }}>Tweaks</div>
+
+      <div style={{ color:'var(--fg-2)', fontSize:11, marginBottom:4 }}>Sol panel genişliği</div>
+      <input type="range" min={320} max={520} step={10} value={tweaks.leftPanelWidth}
+        onChange={e => update('leftPanelWidth', +e.target.value)}
+        style={{ width:'100%', marginBottom:10, accentColor:'var(--accent)' }} />
+      <div style={{ font:`400 11px 'IBM Plex Mono'`, color:'var(--accent)', marginBottom:12 }}>{tweaks.leftPanelWidth}px</div>
+
+      <label style={{ display:'flex', alignItems:'center', gap:8, cursor:'pointer', marginBottom:8 }}>
+        <input type="checkbox" checked={tweaks.compactRows} onChange={e => update('compactRows', e.target.checked)} />
+        <span style={{ fontSize:12 }}>Kompakt element satırları</span>
+      </label>
+      <label style={{ display:'flex', alignItems:'center', gap:8, cursor:'pointer' }}>
+        <input type="checkbox" checked={tweaks.showRowNumbers} onChange={e => update('showRowNumbers', e.target.checked)} />
+        <span style={{ fontSize:12 }}>Tablo satır numaraları</span>
+      </label>
+    </div>
+  );
+}
+
+function SettingsPage() {
+  const [elements, setElements]   = React.useState(DEFAULT_ELEMENTS_CFG);
+  const [recipes, setRecipes]     = React.useState(DEFAULT_RECIPES_SETTINGS);
+  const [selRecipe, setSelRecipe] = React.useState(DEFAULT_RECIPES_SETTINGS[0].code);
+  const [elemSaved, setElemSaved] = React.useState(false);
+  const [recSaved,  setRecSaved]  = React.useState(false);
+  const [newCode,   setNewCode]   = React.useState('');
+
+  const recipe = recipes.find(r => r.code === selRecipe) || recipes[0];
+  const activeElems = elements.filter(e => e.active && e.key !== 'Fe');
+
+  const toggleActive = (key) =>
+    setElements(prev => prev.map(e => e.key === key ? { ...e, active: !e.active } : e));
+
+  const setPurity = (key, val) =>
+    setElements(prev => prev.map(e => e.key === key ? { ...e, purity: Math.min(100, Math.max(0, parseFloat(val) || 0)) } : e));
+
+  const setTarget = (key, val) => {
+    setRecipes(prev => prev.map(r => r.code !== selRecipe ? r : {
+      ...r, targets: { ...r.targets, [key]: parseFloat(val) || 0 }
+    }));
+  };
+
+  const addRecipe = () => {
+    const code = newCode.trim();
+    if (!code || recipes.find(r => r.code === code)) return;
+    setRecipes(prev => [...prev, { code, targets: {} }]);
+    setSelRecipe(code);
+    setNewCode('');
+  };
+
+  const delRecipe = () => {
+    if (recipes.length <= 1) return;
+    const remaining = recipes.filter(r => r.code !== selRecipe);
+    setRecipes(remaining);
+    setSelRecipe(remaining[0].code);
+  };
+
+  const saveElements = () => { setElemSaved(true); setTimeout(() => setElemSaved(false), 2000); };
+  const saveRecipes  = () => { setRecSaved(true);  setTimeout(() => setRecSaved(false),  2000); };
+
+  const TH = ({ children, right }) => (
+    <th style={{
+      background:'var(--deep)', color:'var(--fg-3)',
+      font:`600 10px 'IBM Plex Sans'`, textTransform:'uppercase', letterSpacing:'0.05em',
+      padding:'5px 10px', borderBottom:'1px solid #2e3340',
+      textAlign: right ? 'right' : 'left', fontWeight:600,
+    }}>{children}</th>
+  );
+
+  return (
+    <div style={{ display:'flex', gap:10, height:'100%', overflow:'hidden' }}>
+
+      {/* ── LEFT: Element Ayarları ── */}
+      <div style={{
+        width:420, flexShrink:0, display:'flex', flexDirection:'column',
+        border:'1px solid #2e3340', borderRadius:6, background:'var(--surface)', overflow:'hidden',
+      }}>
+        <div style={{ padding:'8px 14px 0', flexShrink:0 }}>
+          <div style={{ font:`600 10px 'IBM Plex Sans'`, color:'var(--fg-3)', textTransform:'uppercase', letterSpacing:'0.07em', marginBottom:8 }}>Element Ayarları</div>
+        </div>
+
+        {/* Table header */}
+        <table style={{ width:'100%', borderCollapse:'collapse', tableLayout:'fixed' }}>
+          <colgroup>
+            <col style={{ width:28 }} />
+            <col />
+            <col style={{ width:64 }} />
+            <col style={{ width:110 }} />
+          </colgroup>
+          <thead>
+            <tr>
+              <TH>#</TH>
+              <TH>Element</TH>
+              <TH>Aktif</TH>
+              <TH right>Saflık %</TH>
+            </tr>
+          </thead>
+        </table>
+
+        {/* Scrollable rows */}
+        <div style={{ flex:1, overflowY:'auto' }}>
+          <table style={{ width:'100%', borderCollapse:'collapse', tableLayout:'fixed' }}>
+            <colgroup>
+              <col style={{ width:28 }} />
+              <col />
+              <col style={{ width:64 }} />
+              <col style={{ width:110 }} />
+            </colgroup>
+            <tbody>
+              {elements.map((el, i) => {
+                const even = i % 2 === 0;
+                const bg = even ? 'var(--surface)' : 'var(--row-alt)';
+                return (
+                  <tr key={el.key}
+                    style={{ background:bg, transition:'background 0.1s' }}
+                    onMouseEnter={e => e.currentTarget.style.background='var(--raised)'}
+                    onMouseLeave={e => e.currentTarget.style.background=bg}
+                  >
+                    <td style={{ padding:'5px 10px', borderBottom:'1px solid #1a1d26', color:'var(--fg-dis)', font:`400 11px 'IBM Plex Mono'`, textAlign:'center' }}>{i+1}</td>
+                    <td style={{ padding:'5px 10px', borderBottom:'1px solid #1a1d26' }}>
+                      <span style={{ font:`700 12px 'IBM Plex Mono'`, color: el.active ? 'var(--fg-1)' : 'var(--fg-dis)', marginRight:8 }}>{el.key}</span>
+                      <span style={{ font:`400 11px 'IBM Plex Sans'`, color: el.active ? 'var(--fg-2)' : 'var(--border-strong)' }}>{el.name}</span>
+                    </td>
+                    <td style={{ padding:'5px 10px', borderBottom:'1px solid #1a1d26', textAlign:'center' }}>
+                      <Toggle checked={el.active} onChange={() => toggleActive(el.key)} />
+                    </td>
+                    <td style={{ padding:'5px 10px', borderBottom:'1px solid #1a1d26' }}>
+                      <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-end' }}>
+                        <PurityInput value={el.purity} onChange={v => setPurity(el.key, v)} disabled={!el.active} />
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Save bar */}
+        <div style={{ flexShrink:0, padding:'8px 14px', borderTop:'1px solid #2e3340', background:'var(--deep)', display:'flex', alignItems:'center', gap:10 }}>
+          <ActionBtn primary onClick={saveElements} style={{ flex:1 }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Elementleri Kaydet
+          </ActionBtn>
+          {elemSaved && (
+            <span style={{ font:`500 11px 'IBM Plex Sans'`, color:'var(--ok)', display:'flex', alignItems:'center', gap:4 }}>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" strokeWidth="2.5"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+              Kaydedildi
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* ── RIGHT: Reçete Ayarları ── */}
+      <div style={{
+        flex:1, display:'flex', flexDirection:'column',
+        border:'1px solid #2e3340', borderRadius:6, background:'var(--surface)', overflow:'hidden', minWidth:0,
+      }}>
+        <div style={{ padding:'8px 14px 8px', flexShrink:0, borderBottom:'1px solid #2e3340', background:'var(--deep)' }}>
+          <div style={{ font:`600 10px 'IBM Plex Sans'`, color:'var(--fg-3)', textTransform:'uppercase', letterSpacing:'0.07em', marginBottom:8 }}>Reçete Ayarları</div>
+          {/* Recipe selector row */}
+          <div style={{ display:'flex', alignItems:'center', gap:6 }}>
+            <select value={selRecipe} onChange={e => setSelRecipe(e.target.value)}
+              style={{
+                flex:1, height:30, padding:'0 8px',
+                background:'var(--surface)', border:'1px solid #2e3340', borderRadius:4,
+                color:'var(--fg-1)', font:`400 13px 'IBM Plex Mono'`, outline:'none', cursor:'pointer',
+              }}>
+              {recipes.map(r => <option key={r.code} value={r.code}>{r.code}</option>)}
+            </select>
+            {/* New recipe input + button */}
+            <input
+              value={newCode}
+              onChange={e => setNewCode(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && addRecipe()}
+              placeholder="Yeni kod…"
+              style={{
+                width:120, height:30, padding:'0 8px',
+                background:'var(--surface)', border:'1px solid #2e3340', borderRadius:4,
+                color:'var(--accent)', font:`400 12px 'IBM Plex Mono'`, outline:'none',
+              }}
+            />
+            <ActionBtn onClick={addRecipe}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Yeni
+            </ActionBtn>
+            <ActionBtn danger onClick={delRecipe} disabled={recipes.length <= 1}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              Sil
+            </ActionBtn>
+          </div>
+        </div>
+
+        {/* Recipe code display */}
+        <div style={{ padding:'8px 14px', flexShrink:0, borderBottom:'1px solid #2e3340', display:'flex', alignItems:'center', gap:8 }}>
+          <span style={{ font:`500 12px 'IBM Plex Sans'`, color:'var(--fg-2)', width:80 }}>Kod:</span>
+          <span style={{ font:`600 14px 'IBM Plex Mono'`, color:'var(--accent)' }}>{recipe.code}</span>
+          <span style={{ font:`400 11px 'IBM Plex Sans'`, color:'var(--fg-dis)', marginLeft:8 }}>
+            {activeElems.length} aktif element
+          </span>
+        </div>
+
+        {/* Target table header */}
+        <table style={{ width:'100%', borderCollapse:'collapse', tableLayout:'fixed', flexShrink:0 }}>
+          <colgroup>
+            <col style={{ width:28 }} />
+            <col style={{ width:52 }} />
+            <col />
+            <col style={{ width:130 }} />
+          </colgroup>
+          <thead>
+            <tr>
+              <TH>#</TH>
+              <TH>Elem.</TH>
+              <TH>İsim</TH>
+              <TH right>Hedef %</TH>
+            </tr>
+          </thead>
+        </table>
+
+        {/* Scrollable target rows */}
+        <div style={{ flex:1, overflowY:'auto' }}>
+          <table style={{ width:'100%', borderCollapse:'collapse', tableLayout:'fixed' }}>
+            <colgroup>
+              <col style={{ width:28 }} />
+              <col style={{ width:52 }} />
+              <col />
+              <col style={{ width:130 }} />
+            </colgroup>
+            <tbody>
+              {activeElems.map((el, i) => {
+                const tgt = recipe.targets[el.key] ?? 0;
+                const hasTgt = recipe.targets[el.key] !== undefined;
+                const even = i % 2 === 0;
+                const bg = even ? 'var(--surface)' : 'var(--row-alt)';
+                return (
+                  <tr key={el.key}
+                    style={{ background:bg, transition:'background 0.1s' }}
+                    onMouseEnter={e => e.currentTarget.style.background='var(--raised)'}
+                    onMouseLeave={e => e.currentTarget.style.background=bg}
+                  >
+                    <td style={{ padding:'4px 10px', borderBottom:'1px solid #1a1d26', color:'var(--fg-dis)', font:`400 11px 'IBM Plex Mono'`, textAlign:'center' }}>{i+1}</td>
+                    <td style={{ padding:'4px 10px', borderBottom:'1px solid #1a1d26' }}>
+                      <span style={{ font:`700 12px 'IBM Plex Mono'`, color:'var(--fg-1)' }}>{el.key}</span>
+                    </td>
+                    <td style={{ padding:'4px 10px', borderBottom:'1px solid #1a1d26' }}>
+                      <span style={{ font:`400 11px 'IBM Plex Sans'`, color:'var(--fg-3)' }}>{el.name}</span>
+                    </td>
+                    <td style={{ padding:'4px 10px', borderBottom:'1px solid #1a1d26' }}>
+                      <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-end', gap:6 }}>
+                        <TargetInput
+                          value={tgt}
+                          onChange={v => setTarget(el.key, v)}
+                          decimals={el.key==='P'||el.key==='S' ? 4 : 3}
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Save bar */}
+        <div style={{ flexShrink:0, padding:'8px 14px', borderTop:'1px solid #2e3340', background:'var(--deep)', display:'flex', alignItems:'center', gap:10 }}>
+          <ActionBtn primary onClick={saveRecipes} style={{ flex:1 }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Reçeteleri Kaydet
+          </ActionBtn>
+          {recSaved && (
+            <span style={{ font:`500 11px 'IBM Plex Sans'`, color:'var(--ok)', display:'flex', alignItems:'center', gap:4 }}>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" strokeWidth="2.5"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+              Kaydedildi
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Toggle switch ─────────────────────────────────────────── */
+function Toggle({ checked, onChange }) {
+  return (
+    <div onClick={onChange} style={{
+      width:32, height:18, borderRadius:9,
+      background: checked ? 'var(--ok-border)' : 'var(--raised)',
+      border: `1px solid ${checked ? 'var(--ok)' : 'var(--border-strong)'}`,
+      position:'relative', cursor:'pointer', transition:'all 0.2s', flexShrink:0,
+    }}>
+      <div style={{
+        position:'absolute', top:2, left: checked ? 13 : 2,
+        width:12, height:12, borderRadius:'50%',
+        background: checked ? 'var(--ok)' : 'var(--fg-dis)',
+        transition:'left 0.2s, background 0.2s',
+      }} />
+    </div>
+  );
+}
+
+/* ── Purity input ──────────────────────────────────────────── */
+function PurityInput({ value, onChange, disabled }) {
+  return (
+    <div style={{
+      display:'flex', alignItems:'center',
+      background: disabled ? 'var(--deep)' : 'var(--deep)',
+      border:`1px solid ${disabled ? 'var(--row-alt)' : 'var(--border)'}`,
+      borderRadius:4, height:26, overflow:'hidden', width:100,
+      opacity: disabled ? 0.4 : 1,
+    }}>
+      <input
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        disabled={disabled}
+        style={{
+          flex:1, background:'transparent', border:'none', outline:'none',
+          color:'var(--fg-1)', font:`400 12px 'IBM Plex Mono'`, padding:'0 6px', minWidth:0,
+          textAlign:'right',
+        }}
+      />
+      <span style={{ font:`400 11px 'IBM Plex Sans'`, color:'var(--fg-3)', paddingRight:6, flexShrink:0 }}>%</span>
+    </div>
+  );
+}
+
+/* ── Target input ──────────────────────────────────────────── */
+function TargetInput({ value, onChange, decimals=3 }) {
+  const [focused, setFocused] = React.useState(false);
+  const fmt = v => parseFloat(v).toFixed(decimals);
+  return (
+    <div style={{
+      display:'flex', alignItems:'center',
+      background:'var(--deep)',
+      border:`1px solid ${focused ? 'var(--border-focus)' : 'var(--border)'}`,
+      borderRadius:4, height:26, overflow:'hidden', width:100, transition:'border-color 0.15s',
+    }}>
+      <input
+        value={focused ? value : fmt(value)}
+        onChange={e => onChange(e.target.value)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={{
+          flex:1, background:'transparent', border:'none', outline:'none',
+          color:'var(--fg-1)', font:`400 12px 'IBM Plex Mono'`, padding:'0 6px', minWidth:0,
+          textAlign:'right',
+        }}
+      />
+      <span style={{ font:`400 11px 'IBM Plex Sans'`, color:'var(--fg-3)', paddingRight:6, flexShrink:0 }}>%</span>
+    </div>
+  );
+}
+
+/* ── ActionBtn danger variant ──────────────────────────────── */
+function ActionBtn({ children, primary, danger, onClick, disabled, style }) {
+  const [hov, setHov] = React.useState(false);
+  const bg  = primary ? (hov ? 'var(--accent-h)' : 'var(--accent)')
+             : danger  ? (hov ? 'var(--add-border)' : 'var(--add-btn-bg)')
+             :            (hov ? 'var(--border)' : 'var(--raised)');
+  const col = primary ? 'var(--bg)' : danger ? 'var(--add)' : 'var(--fg-1)';
+  const brd = primary ? 'var(--accent)' : danger ? 'var(--add-border)' : 'var(--border)';
+  return (
+    <button onClick={onClick} disabled={disabled}
+      onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
+      style={{
+        display:'inline-flex', alignItems:'center', justifyContent:'center', gap:5,
+        height:30, padding:'0 12px',
+        background: disabled ? 'var(--row-alt)' : bg,
+        color: disabled ? 'var(--fg-dis)' : col,
+        border:`1px solid ${disabled ? 'var(--border)' : brd}`,
+        borderRadius:4, cursor: disabled ? 'not-allowed' : 'pointer',
+        font:`600 12px 'IBM Plex Sans'`, transition:'background 0.1s',
+        opacity: disabled ? 0.5 : 1, whiteSpace:'nowrap', ...style
+      }}
+    >{children}</button>
+  );
+}
+
+/* ── Main App ──────────────────────────────────────────────── */
+function App() {
+  const [tab, setTab]         = React.useState(() => localStorage.getItem('dokum-tab') || 'Analiz');
+  const [tweaksOn, setTweaks] = React.useState(false);
+  const [tweaks]              = React.useState(TWEAK_DEFAULTS);
+  const [theme, setTheme]     = React.useState(() => localStorage.getItem('dokum-theme') || 'dark');
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    localStorage.setItem('dokum-theme', next);
+  };
+
+  React.useEffect(() => { localStorage.setItem('dokum-tab', tab); }, [tab]);
+
+  React.useEffect(() => {
+    const handler = e => {
+      if (e.data?.type === '__activate_edit_mode')   setTweaks(true);
+      if (e.data?.type === '__deactivate_edit_mode') setTweaks(false);
+    };
+    window.addEventListener('message', handler);
+    window.parent.postMessage({ type:'__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', handler);
+  }, []);
+
+  return (
+    <div data-theme={theme} style={{ display:'flex', flexDirection:'column', height:'100vh', background:'var(--bg)', color:'var(--fg-1)' }}>
+      <TitleBar theme={theme} onToggleTheme={toggleTheme} />
+      <TabBar active={tab} onChange={setTab} />
+      <div style={{ flex:1, overflow:'hidden', padding:'10px 10px 8px' }}>
+        {tab === 'Analiz' && <AnalysisPageEnhanced tweaks={TWEAK_DEFAULTS} />}
+        {tab === 'Ayarlar' && <SettingsPage />}
+      </div>
+      <TweaksPanel visible={tweaksOn} />
+    </div>
+  );
+}
+
+/* ── AnalysisComboBox ──────────────────────────────────────── */
+// Predefined analysis codes (in real app, loaded from saved history)
+const SAVED_CODES = [
+  '4GGG 45-03 POTA', '4GGG 45-03 OCAK', '3GGG 45-03 POTA',
+  'GGG 50 POTA', 'GGG 50 OCAK', 'GGG 60 POTA',
+  'GGG 70 POTA', '40 POTA', '50 POTA', '60 POTA',
+];
+
+function AnalysisComboBox({ value, onChange, matchedRecipe }) {
+  const [open, setOpen]     = React.useState(false);
+  const [focused, setFocus] = React.useState(false);
+  const wrapRef             = React.useRef(null);
+
+  const filtered = value.trim()
+    ? SAVED_CODES.filter(c => c.toLowerCase().includes(value.toLowerCase()))
+    : SAVED_CODES;
+
+  React.useEffect(() => {
+    const handler = e => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const borderColor = !value.trim() ? (focused ? 'var(--border-focus)' : 'var(--border)')
+    : matchedRecipe ? 'var(--ok-border)' : 'var(--add-border)';
+
+  return (
+    <div ref={wrapRef} style={{ flex:1, position:'relative', display:'flex', flexDirection:'column', gap:5 }}>
+      {/* Input row */}
+      <div style={{
+        display:'flex', alignItems:'center',
+        background:'var(--deep)', border:`1px solid ${borderColor}`,
+        borderRadius: open ? '4px 4px 0 0' : 4,
+        transition:'border-color 0.15s', overflow:'hidden',
+      }}>
+        <input
+          value={value}
+          onChange={e => { onChange(e.target.value); setOpen(true); }}
+          onFocus={() => { setFocus(true); setOpen(true); }}
+          onBlur={() => setFocus(false)}
+          placeholder="Örn: 4GGG 45-03 POTA"
+          style={{
+            flex:1, height:30, padding:'0 8px', border:'none', outline:'none',
+            background:'transparent',
+            color:'var(--accent)', font:`400 13px 'IBM Plex Mono'`,
+          }}
+        />
+        {/* Chevron toggle */}
+        <button
+          onMouseDown={e => { e.preventDefault(); setOpen(o => !o); }}
+          style={{
+            background:'var(--raised)', border:'none', borderLeft:'1px solid #2e3340',
+            color:'var(--fg-3)', cursor:'pointer', padding:'0 8px', height:30,
+            display:'flex', alignItems:'center',
+            transition:'background 0.1s',
+          }}
+          onMouseEnter={e => e.currentTarget.style.background='var(--border)'}
+          onMouseLeave={e => e.currentTarget.style.background='var(--raised)'}
+        >
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
+            style={{ transform: open ? 'rotate(180deg)' : 'none', transition:'transform 0.15s' }}>
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      {/* Dropdown */}
+      {open && filtered.length > 0 && (
+        <div style={{
+          position:'absolute', top:30, left:0, right:0, zIndex:100,
+          background:'var(--surface)', border:'1px solid #2e3340', borderTop:'none',
+          borderRadius:'0 0 4px 4px',
+          maxHeight:180, overflowY:'auto',
+          boxShadow:'0 8px 24px rgba(0,0,0,0.5)',
+        }}>
+          {filtered.map((code, i) => (
+            <div
+              key={code}
+              onMouseDown={e => { e.preventDefault(); onChange(code); setOpen(false); }}
+              style={{
+                padding:'6px 10px', cursor:'pointer',
+                font:`400 12px 'IBM Plex Mono'`, color:'var(--fg-1)',
+                borderBottom: i < filtered.length-1 ? '1px solid #1e2230' : 'none',
+                background:'transparent', transition:'background 0.1s',
+              }}
+              onMouseEnter={e => e.currentTarget.style.background='var(--raised)'}
+              onMouseLeave={e => e.currentTarget.style.background='transparent'}
+            >
+              <span style={{ color:'var(--accent)' }}>{code}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Match badge */}
+      {value.trim() && (
+        <div style={{ display:'flex', alignItems:'center', gap:6, paddingLeft:2 }}>
+          {matchedRecipe ? (
+            <>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" strokeWidth="2.5"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+              <span style={{ font:`500 11px 'IBM Plex Sans'`, color:'var(--fg-3)' }}>Eşleşen reçete:</span>
+              <span style={{ font:`600 11px 'IBM Plex Mono'`, color:'var(--ok)' }}>{matchedRecipe.code}</span>
+            </>
+          ) : (
+            <>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--add)" strokeWidth="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+              <span style={{ font:`500 11px 'IBM Plex Sans'`, color:'var(--add)' }}>Eşleşen reçete yok</span>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Enhanced AnalysisPage ─────────────────────────────────── */
+const ELEMENTS_LIST = [
+  { key:'Fe', name:'Demir',     fe:true  },
+  { key:'C',  name:'Karbon'                },
+  { key:'Si', name:'Silisyum'              },
+  { key:'Mn', name:'Manganez'              },
+  { key:'P',  name:'Fosfor',    dec:4     },
+  { key:'S',  name:'Kükürt',    dec:4     },
+  { key:'Mg', name:'Magnezyum'             },
+  { key:'Cr', name:'Krom'                  },
+  { key:'Ni', name:'Nikel'                 },
+  { key:'Mo', name:'Molibden'              },
+  { key:'Cu', name:'Bakır'                 },
+  { key:'Al', name:'Alüminyum'             },
+  { key:'Ti', name:'Titanyum'              },
+  { key:'V',  name:'Vanadyum'              },
+  { key:'Nb', name:'Niyobyum'              },
+  { key:'W',  name:'Tungsten'              },
+  { key:'Co', name:'Kobalt'                },
+  { key:'Zr', name:'Zirkonyum'             },
+  { key:'B',  name:'Bor'                   },
+  { key:'As', name:'Arsenik'               },
+  { key:'Sn', name:'Kalay'                 },
+  { key:'Pb', name:'Kurşun'                },
+  { key:'Ce', name:'Seryum'                },
+  { key:'La', name:'Lantan'                },
+];
+
+const RECIPE_LIST = [
+  { code:'40',        targets:{ Si:2.5, Mn:0.12, Cr:0.1,  Cu:0.20, Sn:0.020 }},
+  { code:'50',        targets:{ Si:2.5, Mn:0.13, Cr:0.1,  Cu:0.25, Sn:0.025 }},
+  { code:'60',        targets:{ Si:2.5, Mn:0.14, Cr:0.1,  Cu:0.30, Sn:0.030 }},
+  { code:'70',        targets:{ Si:2.5, Mn:0.15, Cr:0.1,  Cu:0.35, Sn:0.035 }},
+  { code:'GGG 45-03', targets:{ Si:2.5, Mn:0.14, Cr:0.1,  Cu:0.20, Sn:0.020 }},
+];
+const PURITY = { Si:70, Mn:70, Cr:70 };
+
+/* ── Settings Page ────────────────────────────────────────── */
+const DEFAULT_ELEMENTS_CFG = ELEMENTS_LIST.map(el => ({
+  key: el.key, name: el.name, active: true, purity: el.key === 'Si' || el.key === 'Mn' || el.key === 'Cr' ? 70 : 100,
+}));
+
+const DEFAULT_RECIPES_SETTINGS = [
+  { code:'40',        targets:{ Si:2.5, Mn:0.12, Cr:0.1,  Cu:0.20, Sn:0.020 }},
+  { code:'50',        targets:{ Si:2.5, Mn:0.13, Cr:0.1,  Cu:0.25, Sn:0.025 }},
+  { code:'60',        targets:{ Si:2.5, Mn:0.14, Cr:0.1,  Cu:0.30, Sn:0.030 }},
+  { code:'70',        targets:{ Si:2.5, Mn:0.15, Cr:0.1,  Cu:0.35, Sn:0.035 }},
+  { code:'GGG 45-03', targets:{ Si:2.5, Mn:0.14, Cr:0.1,  Cu:0.20, Sn:0.020 }},
+];
+
+function calcResults(values, recipe, totalKg) {
+  return ELEMENTS_LIST.map(el => {
+    const cur = parseFloat(values[el.key]) || 0;
+    const tgt = recipe.targets[el.key];
+    if (tgt === undefined) return { ...el, current:cur, target:null, kg:0, status:'no_target' };
+    if (cur >= tgt)        return { ...el, current:cur, target:tgt, kg:0, status:'ok' };
+    const pur = PURITY[el.key] || 100;
+    const kg  = (tgt - cur) * totalKg / (pur / 100);
+    return { ...el, current:cur, target:tgt, kg, status:'addition_required' };
+  });
+}
+
+function AnalysisPageEnhanced({ tweaks }) {
+  const W = tweaks?.leftPanelWidth || 400;
+  const compact = tweaks?.compactRows || false;
+  const showNums = tweaks?.showRowNumbers !== false;
+
+  const initVals = {};
+  ELEMENTS_LIST.forEach(e => { initVals[e.key] = e.fe ? 192324 : 0; });
+
+  const [analysisCode, setAnalysisCode] = React.useState('');
+  const [totalKg,      setTotalKg]      = React.useState(1000);
+
+  // Auto-match recipe from analysis code
+  const matchedRecipe = React.useMemo(() => {
+    if (!analysisCode.trim()) return null;
+    const upper = analysisCode.toUpperCase();
+    // Exact match first
+    let m = RECIPE_LIST.find(r => upper.includes(r.code.toUpperCase()));
+    if (!m) {
+      // Partial: find best overlap
+      m = RECIPE_LIST.find(r => r.code.toUpperCase().split(' ').every(w => upper.includes(w)));
+    }
+    return m || null;
+  }, [analysisCode]);
+  const [values,       setValues]       = React.useState(initVals);
+  const [results,      setResults]      = React.useState(null);
+  const [statusMsg,    setStatusMsg]    = React.useState({ msg:'', ok:true });
+  const [ocr,          setOcr]          = React.useState(false);
+  const [flashedRows,  setFlashedRows]  = React.useState(new Set());
+  const [dragActive,   setDragActive]   = React.useState(false);
+  const [fileName,     setFileName]     = React.useState('');
+
+  const setValue = (key, v) => setValues(p => ({ ...p, [key]: v }));
+
+  const flashRow = (key) => {
+    setFlashedRows(s => new Set([...s, key]));
+    setTimeout(() => setFlashedRows(s => { const n = new Set(s); n.delete(key); return n; }), 500);
+  };
+
+  const simulateOcr = () => {
+    setOcr(true);
+    setStatusMsg({ msg:'OCR çalışıyor…', ok:true });
+    setTimeout(() => {
+      const newVals = {
+        Fe:192324, C:3.710, Si:2.610, Mn:0.126,
+        P:0.0290, S:0.0090, Mg:0.059, Cr:0.008,
+        Ni:0.002, Mo:0.002, Cu:0.151, Al:0.011,
+        Ti:0.016, V:0.002, Nb:0.003, W:0.000,
+        Co:0.001, Zr:0.001, B:0.001, As:0.003,
+        Sn:0.010, Pb:0.002, Ce:0.002, La:0.005
+      };
+      setAnalysisCode('4GGG 45-03 POTA');
+      setValues(newVals);
+      Object.keys(newVals).forEach((k, i) => setTimeout(() => flashRow(k), i * 28));
+      setOcr(false);
+      setStatusMsg({ msg:'OCR tamamlandı. Reçete eşleşti: GGG 45-03', ok:true });
+      setFileName('spektrometre_20260421.png');
+    }, 1400);
+  };
+
+  const calculate = () => {
+    if (!matchedRecipe) { setStatusMsg({ msg: analysisCode.trim() ? 'Analiz koduna eşleşen reçete bulunamadı.' : 'Lütfen analiz kodunu girin.', ok:false }); return; }
+    const res = calcResults(values, matchedRecipe, totalKg);
+    setResults(res);
+    const totalAdd = res.reduce((s, r) => s + r.kg, 0);
+    const need = res.filter(r => r.status === 'addition_required').length;
+    setStatusMsg({ msg:`Hesaplama tamamlandı. Reçete: ${matchedRecipe.code}`, ok:true });
+    window.__calcSummary = { totalAdd, need };
+  };
+
+
+  const rowH = compact ? 26 : 30;
+  const summary = results ? (() => {
+    const t = results.reduce((s,r) => s+r.kg, 0);
+    const n = results.filter(r => r.status === 'addition_required').length;
+    return `Toplam ilave: ${t.toFixed(2)} kg  ·  Müdahale gereken: ${n} element`;
+  })() : '';
+
+  return (
+    <div style={{ display:'flex', gap:10, height:'100%', overflow:'hidden' }}>
+
+      {/* ── LEFT PANEL ── */}
+      <div style={{
+        width: W, flexShrink:0,
+        display:'flex', flexDirection:'column',
+        border:'1px solid #2e3340', borderRadius:6,
+        background:'var(--surface)', overflow:'hidden',
+      }}>
+        {/* Group header */}
+        <div style={{ padding:'8px 14px 0', flexShrink:0 }}>
+          <div style={{ font:`600 10px 'IBM Plex Sans'`, color:'var(--fg-3)', textTransform:'uppercase', letterSpacing:'0.07em', marginBottom:10 }}>Giriş</div>
+
+          {/* Analiz Kodu — combobox + otomatik reçete eşleşmesi */}
+          <FieldRow label="Analiz Kodu:">
+            <AnalysisComboBox
+              value={analysisCode}
+              onChange={v => { setAnalysisCode(v); setResults(null); }}
+              matchedRecipe={matchedRecipe}
+            />
+          </FieldRow>
+
+          {/* Toplam kg */}
+          <FieldRow label="Toplam Sıvı Metal:">
+            <Spinbox value={totalKg} onChange={setTotalKg} decimals={0} suffix="kg" max={99999} step={100} />
+          </FieldRow>
+
+          {/* Divider */}
+          <div style={{ borderTop:'1px solid #2e3340', margin:'8px 0 6px' }} />
+          <div style={{ font:`600 10px 'IBM Plex Sans'`, color:'var(--fg-dis)', textTransform:'uppercase', letterSpacing:'0.06em', marginBottom:6 }}>
+            Element Değerleri
+          </div>
+        </div>
+
+        {/* Scrollable element list */}
+        <div style={{ flex:1, overflowY:'auto', padding:'0 14px 8px' }}>
+          {ELEMENTS_LIST.map((el, i) => {
+            const flashing = flashedRows.has(el.key);
+            const dec = el.fe ? 0 : (el.dec || 3);
+            const v = values[el.key] ?? 0;
+            return (
+              <div key={el.key} className={flashing ? 'row-flash' : ''}
+                style={{
+                  display:'flex', alignItems:'center', gap:6,
+                  marginBottom: compact ? 2 : 4,
+                  borderRadius:3, padding:'0 2px',
+                  transition:'background 0.15s',
+                }}>
+                {/* Symbol */}
+                <span style={{ font:`600 12px 'IBM Plex Mono'`, color:'var(--fg-1)', width:24, textAlign:'right', flexShrink:0 }}>{el.key}</span>
+                {/* Name */}
+                <span style={{ font:`400 11px 'IBM Plex Sans'`, color:'var(--fg-3)', width:74, flexShrink:0 }}>{el.name}</span>
+                {/* Spinbox */}
+                <Spinbox
+                  value={v}
+                  onChange={nv => setValue(el.key, nv)}
+                  decimals={dec}
+                  max={el.fe ? 999999 : 100}
+                  suffix={el.fe ? '' : '%'}
+                  style={{ flex:1, height:rowH }}
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Action bar */}
+        <div style={{
+          flexShrink:0, padding:'8px 14px',
+          borderTop:'1px solid #2e3340',
+          background:'var(--deep)',
+        }}>
+          {/* File drop zone (or file name) */}
+          <div
+            onDragOver={e => { e.preventDefault(); setDragActive(true); }}
+            onDragLeave={() => setDragActive(false)}
+            onDrop={e => { e.preventDefault(); setDragActive(false); const f = e.dataTransfer.files[0]; if(f) setFileName(f.name); }}
+            style={{
+              border: `1px dashed ${dragActive ? 'var(--accent)' : 'var(--border-strong)'}`,
+              borderRadius:4, padding:'6px 10px',
+              background: dragActive ? '#2a2410' : 'var(--deep)',
+              marginBottom:8, cursor:'pointer',
+              display:'flex', alignItems:'center', gap:8,
+              transition:'all 0.15s',
+            }}
+            onClick={() => document.getElementById('file-input-hidden').click()}
+          >
+            <input id="file-input-hidden" type="file" accept="image/*" style={{ display:'none' }}
+              onChange={e => { if(e.target.files[0]) setFileName(e.target.files[0].name); }} />
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={dragActive ? 'var(--accent)' : 'var(--fg-3)'} strokeWidth="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span style={{ font:`400 11px 'IBM Plex Sans'`, color: fileName ? 'var(--accent)' : 'var(--fg-3)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+              {fileName || 'Görsel sürükle veya tıkla'}
+            </span>
+          </div>
+
+          <div style={{ display:'flex', gap:6 }}>
+            <ActionBtn primary onClick={simulateOcr} disabled={ocr} style={{ flex:1 }}>
+              {ocr ? (
+                <span style={{ display:'flex', alignItems:'center', gap:6 }}>
+                  <svg className="spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                  </svg>
+                  OCR Çalışıyor…
+                </span>
+              ) : (
+                <span style={{ display:'flex', alignItems:'center', gap:6 }}>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <path d="M3 9h18M9 21V9"/>
+                  </svg>
+                  Görsel Yükle ve OCR Çalıştır
+                </span>
+              )}
+            </ActionBtn>
+            <ActionBtn onClick={calculate} style={{ width:90 }}>
+              <span style={{ display:'flex', alignItems:'center', gap:6 }}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <rect x="4" y="2" width="16" height="20" rx="2"/>
+                  <path d="M8 7h8M8 11h8M8 15h4"/>
+                </svg>
+                Hesapla
+              </span>
+            </ActionBtn>
+          </div>
+
+          {statusMsg.msg && (
+            <div style={{
+              font:`400 11px 'IBM Plex Sans'`, marginTop:6, lineHeight:1.5,
+              color: statusMsg.ok ? 'var(--ok)' : 'var(--add)',
+            }}>
+              {statusMsg.msg}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── RIGHT PANEL ── */}
+      <div style={{
+        flex:1, display:'flex', flexDirection:'column',
+        border:'1px solid #2e3340', borderRadius:6,
+        background:'var(--surface)', overflow:'hidden', minWidth:0,
+      }}>
+        <div style={{ padding:'8px 14px 0', flexShrink:0 }}>
+          <div style={{ font:`600 10px 'IBM Plex Sans'`, color:'var(--fg-3)', textTransform:'uppercase', letterSpacing:'0.07em', marginBottom:8 }}>Sonuçlar</div>
+        </div>
+
+        {results ? (
+          <>
+            {/* ── Summary cards ── */}
+            {(() => {
+              const totalKgAdd = results.reduce((s,r) => s+r.kg, 0);
+              const nAdd  = results.filter(r => r.status==='addition_required').length;
+              const nOk   = results.filter(r => r.status==='ok').length;
+              const nNone = results.filter(r => r.status==='no_target').length;
+              return (
+                <div style={{ display:'flex', gap:8, padding:'8px 14px', flexShrink:0, borderBottom:'1px solid #2e3340' }}>
+                  <SummaryCard value={`${totalKgAdd.toFixed(2)} kg`} label="Toplam İlave" color="var(--add)" bg="var(--add-bg)" border="var(--add-border)" wide />
+                  <SummaryCard value={nAdd} label="İlave Gerekli" color="var(--add)" bg="var(--add-bg)" border="var(--add-border)" />
+                  <SummaryCard value={nOk}  label="Tamam"         color="var(--ok)" bg="var(--ok-bg)" border="var(--ok-border)" />
+                  <SummaryCard value={nNone} label="Hedef Yok"    color="var(--fg-3)" bg="var(--surface)" border="var(--border)" />
+                </div>
+              );
+            })()}
+
+            {/* ── Filter bar ── */}
+            <ResultsFilterBar results={results} />
+          </>
+        ) : (
+          <div style={{
+            flex:1, display:'flex', flexDirection:'column',
+            alignItems:'center', justifyContent:'center', gap:12,
+            color:'var(--border-strong)',
+          }}>
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--border)" strokeWidth="1.5">
+              <rect x="4" y="2" width="16" height="20" rx="2"/>
+              <path d="M8 7h8M8 11h8M8 15h4"/>
+            </svg>
+            <div style={{ font:`400 13px 'IBM Plex Sans'`, color:'var(--fg-dis)' }}>Hesaplama sonuçları burada görünecek</div>
+            <div style={{ font:`400 11px 'IBM Plex Sans'`, color:'var(--border-strong)' }}>Değerleri girin ve Hesapla butonuna basın</div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── SummaryCard ───────────────────────────────────────────── */
+function SummaryCard({ value, label, color, bg, border, wide }) {
+  return (
+    <div style={{
+      flex: wide ? 2 : 1,
+      background: bg, border: `1px solid ${border}`, borderRadius: 5,
+      padding: '7px 12px', display: 'flex', flexDirection: 'column', gap: 2,
+    }}>
+      <span style={{ font: `700 18px 'IBM Plex Mono'`, color, lineHeight: 1 }}>{value}</span>
+      <span style={{ font: `400 10px 'IBM Plex Sans'`, color: 'var(--fg-3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</span>
+    </div>
+  );
+}
+
+/* ── ResultsFilterBar + Table ──────────────────────────────── */
+function ResultsFilterBar({ results }) {
+  const [filter, setFilter] = React.useState('all');  // all | addition_required | ok | no_target
+  const [showNone, setShowNone] = React.useState(true);
+
+  const ORDER = { addition_required: 0, ok: 1, no_target: 2 };
+  const sorted = [...results].sort((a, b) => ORDER[a.status] - ORDER[b.status]);
+  const visible = sorted.filter(r => {
+    if (filter !== 'all' && r.status !== filter) return false;
+    if (!showNone && r.status === 'no_target') return false;
+    return true;
+  });
+
+  const tabs = [
+    { id: 'all',               label: 'Tümü',          count: results.length },
+    { id: 'addition_required', label: 'İlave Gerekli',  count: results.filter(r=>r.status==='addition_required').length, color: 'var(--add)' },
+    { id: 'ok',                label: 'Tamam',           count: results.filter(r=>r.status==='ok').length, color: 'var(--ok)' },
+  ];
+
+  return (
+    <div style={{ display:'flex', flexDirection:'column', flex:1, overflow:'hidden' }}>
+      {/* Filter tabs + toggle */}
+      <div style={{
+        display:'flex', alignItems:'center', gap:4, padding:'6px 14px',
+        borderBottom:'1px solid #2e3340', flexShrink:0, background:'var(--deep)',
+      }}>
+        {tabs.map(t => (
+          <button key={t.id} onClick={() => setFilter(t.id)} style={{
+            display:'flex', alignItems:'center', gap:5, padding:'3px 10px', height:26,
+            background: filter===t.id ? 'var(--raised)' : 'transparent',
+            border: `1px solid ${filter===t.id ? 'var(--border-strong)' : 'transparent'}`,
+            borderRadius:4, cursor:'pointer', transition:'all 0.1s',
+            color: filter===t.id ? (t.color||'var(--fg-1)') : 'var(--fg-3)',
+            font: `${filter===t.id ? 600 : 400} 11px 'IBM Plex Sans'`,
+          }}>
+            {t.label}
+            <span style={{
+              background: filter===t.id ? (t.color ? t.color+'22' : 'var(--border)') : 'var(--row-alt)',
+              color: t.color || 'var(--fg-2)',
+              font: `600 10px 'IBM Plex Mono'`,
+              padding:'1px 5px', borderRadius:3,
+            }}>{t.count}</span>
+          </button>
+        ))}
+        <div style={{ flex:1 }} />
+        {/* Hedef Yok toggle */}
+        <label style={{ display:'flex', alignItems:'center', gap:6, cursor:'pointer', font:`400 11px 'IBM Plex Sans'`, color:'var(--fg-3)' }}>
+          <div onClick={() => setShowNone(p=>!p)} style={{
+            width:28, height:16, borderRadius:8,
+            background: showNone ? 'var(--raised)' : 'var(--deep)',
+            border:`1px solid ${showNone ? 'var(--border-strong)' : 'var(--border)'}`,
+            position:'relative', cursor:'pointer', transition:'all 0.2s',
+          }}>
+            <div style={{
+              position:'absolute', top:2, left: showNone ? 11 : 2,
+              width:10, height:10, borderRadius:'50%',
+              background: showNone ? 'var(--fg-2)' : 'var(--border-strong)',
+              transition:'left 0.2s',
+            }} />
+          </div>
+          Hedef Yok
+        </label>
+      </div>
+
+      {/* Table header */}
+      <div style={{
+        display:'grid', gridTemplateColumns:'36px 110px 110px 110px 1fr',
+        padding:'5px 14px', background:'var(--thead-bg)',
+        borderBottom:'1px solid #2e3340',
+        font:`600 10px 'IBM Plex Sans'`, color:'var(--fg-dis)',
+        textTransform:'uppercase', letterSpacing:'0.05em', flexShrink:0,
+      }}>
+        <span style={{ textAlign:'right', paddingRight:8 }}>#</span>
+        <span>Element</span>
+        <span style={{ textAlign:'right' }}>Mevcut %</span>
+        <span style={{ textAlign:'right' }}>Hedef %</span>
+        <span style={{ textAlign:'right', paddingRight:8 }}>Eklenecek (kg)</span>
+      </div>
+
+      {/* Rows */}
+      <div style={{ flex:1, overflowY:'auto' }} className="fade-in">
+        {visible.map((r, i) => {
+          const isAdd  = r.status === 'addition_required';
+          const isOk   = r.status === 'ok';
+          const isNone = r.status === 'no_target';
+
+          const accentBg = isAdd ? 'rgba(239,68,68,0.05)' : isOk ? 'rgba(34,197,94,0.04)' : 'transparent';
+          const accentBorder = isAdd ? 'rgba(239,68,68,0.2)' : isOk ? 'rgba(34,197,94,0.15)' : 'var(--deep)';
+          const baseBg = i % 2 === 0 ? 'var(--surface)' : 'var(--row-alt)';
+
+          const curFmt = r.key === 'Fe'
+            ? Math.round(r.current).toLocaleString('tr-TR')
+            : r.current.toFixed(r.key==='P'||r.key==='S' ? 4 : 3);
+          const tgtFmt = r.target !== null ? r.target.toFixed(3) : '—';
+
+          return (
+            <div key={r.key} style={{
+              display:'grid', gridTemplateColumns:'36px 110px 110px 110px 1fr',
+              padding:'0 14px',
+              background: baseBg,
+              borderBottom: `1px solid ${accentBorder}`,
+              borderLeft: `3px solid ${isAdd ? 'var(--add)' : isOk ? 'var(--ok)' : 'transparent'}`,
+              alignItems:'stretch',
+              transition:'background 0.1s',
+              cursor:'default',
+            }}
+            onMouseEnter={e => e.currentTarget.style.background='var(--raised)'}
+            onMouseLeave={e => e.currentTarget.style.background=baseBg}
+            >
+              {/* # */}
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-end', paddingRight:8 }}>
+                <span style={{ font:`400 11px 'IBM Plex Mono'`, color:'var(--border-strong)' }}>{i+1}</span>
+              </div>
+
+              {/* Element + name */}
+              <div style={{ display:'flex', flexDirection:'column', justifyContent:'center', padding:'6px 0' }}>
+                <span style={{ font:`700 13px 'IBM Plex Mono'`, color: isNone ? 'var(--fg-dis)' : 'var(--fg-1)', lineHeight:1.2 }}>{r.key}</span>
+                <span style={{ font:`400 10px 'IBM Plex Sans'`, color:'var(--fg-dis)', lineHeight:1.4 }}>{r.name}</span>
+              </div>
+
+              {/* Mevcut % */}
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-end' }}>
+                <span style={{ font:`400 12px 'IBM Plex Mono'`, color: isNone ? 'var(--border-strong)' : 'var(--fg-2)' }}>{curFmt}</span>
+              </div>
+
+              {/* Hedef % */}
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-end' }}>
+                <span style={{ font:`400 12px 'IBM Plex Mono'`, color: r.target !== null ? 'var(--fg-3)' : 'var(--border)' }}>{tgtFmt}</span>
+              </div>
+
+              {/* Eklenecek kg + durum */}
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'flex-end', gap:10, paddingRight:8 }}>
+                {isAdd && (
+                  <span style={{ font:`700 13px 'IBM Plex Mono'`, color:'var(--add)' }}>
+                    +{r.kg.toFixed(2)} kg
+                  </span>
+                )}
+                {isOk && (
+                  <span style={{ font:`500 12px 'IBM Plex Mono'`, color:'var(--ok)', display:'flex', alignItems:'center', gap:4 }}>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" strokeWidth="2.5"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                    Tamam
+                  </span>
+                )}
+                {isNone && (
+                  <span style={{ font:`400 11px 'IBM Plex Sans'`, color:'var(--border-strong)' }}>—</span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ── Small helpers ─────────────────────────────────────────── */
+function FieldRow({ label, children }) {
+  return (
+    <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:7 }}>
+      <span style={{ font:`500 12px 'IBM Plex Sans'`, color:'var(--fg-2)', width:140, flexShrink:0, textAlign:'right' }}>{label}</span>
+      {children}
+    </div>
+  );
+}
+
+function Spinbox({ value, onChange, decimals=3, suffix, min=0, max=100, step, style }) {
+  const isFe = decimals===0 && max>9999;
+  const s = step || (isFe ? 1 : Math.pow(10, -decimals));
+  const fmt = v => isFe ? Math.round(v).toString() : parseFloat(v).toFixed(decimals);
+  return (
+    <div style={{
+      display:'flex', alignItems:'center',
+      background:'var(--deep)', border:'1px solid #2e3340', borderRadius:4,
+      height:30, overflow:'hidden', flex:1, ...style
+    }}>
+      <input
+        value={fmt(value)}
+        onChange={e => onChange(parseFloat(e.target.value.replace(',','.')) || 0)}
+        style={{
+          flex:1, background:'transparent', border:'none', outline:'none',
+          color:'var(--fg-1)', font:`400 12px 'IBM Plex Mono'`, padding:'0 7px', minWidth:0,
+        }}
+      />
+      {suffix && <span style={{ font:`400 11px 'IBM Plex Sans'`, color:'var(--fg-3)', paddingRight:6, flexShrink:0 }}>{suffix}</span>}
+      <div style={{ display:'flex', flexDirection:'column', borderLeft:'1px solid #2e3340', flexShrink:0 }}>
+        <button onClick={() => onChange(Math.min(max, parseFloat(value)+s))} style={{ background:'var(--raised)', border:'none', color:'var(--fg-3)', cursor:'pointer', padding:'1px 5px', fontSize:7, lineHeight:1.2 }}>▲</button>
+        <button onClick={() => onChange(Math.max(min, parseFloat(value)-s))} style={{ background:'var(--raised)', border:'none', color:'var(--fg-3)', cursor:'pointer', padding:'1px 5px', fontSize:7, lineHeight:1.2, borderTop:'1px solid #2e3340' }}>▼</button>
+      </div>
+    </div>
+  );
+}
+
+function SumStat({ label, value, color }) {
+  return (
+    <div style={{ display:'flex', flexDirection:'column', gap:2 }}>
+      <span style={{ font:`400 10px 'IBM Plex Sans'`, color:'var(--fg-dis)', textTransform:'uppercase', letterSpacing:'0.05em' }}>{label}</span>
+      <span style={{ font:`600 13px 'IBM Plex Mono'`, color }}>{value}</span>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
