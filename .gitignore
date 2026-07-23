@@ -5,3 +5,5 @@ __pycache__/
 data/temp/
 data/output_debug/
 .vscode/
+.claude/
+*.local.json
